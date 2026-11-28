@@ -22,7 +22,7 @@ app.get('/auth/linkedin/callback', handleLinkedInCallback);
 app.get('/profile', verifyToken, getProfile);
 
 // Post Scheduling Routes...
-app.post('/posts', verifyToken, createPost);
+app.post('/posts', verifyToken, upload.single('media'),createPost);
 app.get('/posts', verifyToken, getUserPosts);
 
 // Server entry point...
