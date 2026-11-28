@@ -1,4 +1,5 @@
 const axios = require('axios');
+const fs = require('fs');
 
 const publishTextPost = async (accessToken, linkedinId, content) => {
     const payload = {
