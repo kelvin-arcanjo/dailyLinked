@@ -4,6 +4,7 @@ const { redirectToLinkedIn, handleLinkedInCallback, getProfile } = require('./co
 const { verifyToken } = require('./middlewares/authMiddleware');
 const { createPost, getUserPosts } = require('./controllers/postController');
 const { startScheduler } = require('./jobs/postScheduler');
+const upload = require('./middlewares/uploadMiddleware')
 
 const app = express();
 const PORT = process.env.PORT || 3000;
