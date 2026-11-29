@@ -1,18 +1,16 @@
-const db = require('../config/db.js');
-const { publishTextPost } = require('../services/linkedinService.js');
+const cron = require('node-cron');
+const fs = require('fs');
+const db = require('../config/db');
+const { publishPostToLinkedIn } = require('../services/linkedinService');
 
-let isProcessing = false;
-
-const processPendingPosts = async () => {
-    if (isProcessing) return;
-    isProcessing = true;
-
+const processScheduledPosts = async () => {
     try {
-        // It searches for pending publications whose scheduled time has already arrived, cross-referencing this with user data...
         const queryText = `
-            SELECT 
-                p.id AS post_id,
+            SELECT
+                p.id,
                 p.content,
+                p.media_path,
+                p.media_type,
                 u.linkedin_id,
                 u.linkedin_access_token,
                 u.linkedin_token_expires_at
@@ -23,65 +21,63 @@ const processPendingPosts = async () => {
             ORDER BY p.scheduled_at ASC
         `;
 
-        const { rows: pendingPosts } = await db.query(queryText);
+        const { rows: duePosts } = await db.query(queryText);
 
-        for (const post of pendingPosts) {
+        for (const post of duePosts) {
             try {
                 if (!post.linkedin_access_token) {
-                    throw new Error('Token OAuth do LinkedIn ausente para este utilizador.');
+                    throw new Error('Utilizador sem token de acesso do LinkedIn.');
                 }
 
                 if (post.linkedin_token_expires_at && new Date(post.linkedin_token_expires_at) <= new Date()) {
-                    throw new Error('Token OAuth do LinkedIn expirado. É necessário autenticar novamente.');
+                    throw new Error('Token do LinkedIn expirado. Faça login novamente.');
                 }
 
-                // Posting at lnkedin...
-                const linkedinPostId = await publishTextPost(
+                const linkedinPostId = await publishPostToLinkedIn(
                     post.linkedin_access_token,
                     post.linkedin_id,
-                    post.content
+                    post.content,
+                    post.media_path,
+                    post.media_type
                 );
 
-                // Mark as published at databse...
                 await db.query(
-                    `UPDATE posts 
-                     SET status = 'published', 
-                         linkedin_post_id = $1, 
-                         updated_at = NOW() 
+                    `UPDATE posts
+                     SET status = 'published',
+                         linkedin_post_id = $1,
+                         updated_at = NOW()
                      WHERE id = $2`,
-                    [linkedinPostId, post.post_id]
+                    [linkedinPostId, post.id]
                 );
 
-                console.log(`[Scheduler] Post #${post.post_id} publicado com sucesso (LinkedIn ID: ${linkedinPostId}).`);
+                // Remove o ficheiro temporário após publicação bem-sucedida
+                if (post.media_path && fs.existsSync(post.media_path)) {
+                    fs.unlinkSync(post.media_path);
+                }
 
+                console.log(`[Scheduler] Post #${post.id} publicado com sucesso (LinkedIn ID: ${linkedinPostId}).`);
             } catch (postErr) {
-                const errorMessage = postErr.response?.data?.message || postErr.message;
-                console.error(`[Scheduler] Falha ao publicar post #${post.post_id}:`, errorMessage);
+                console.error(`[Scheduler] Falha ao publicar Post #${post.id}:`, postErr.message);
 
                 await db.query(
-                    `UPDATE posts 
-                     SET status = 'failed', 
-                         error_message = $1, 
-                         updated_at = NOW() 
+                    `UPDATE posts
+                     SET status = 'failed',
+                         error_message = $1,
+                         updated_at = NOW()
                      WHERE id = $2`,
-                    [errorMessage, post.post_id]
+                    [postErr.message, post.id]
                 );
             }
         }
     } catch (err) {
-        console.error('[Scheduler] Erro ao consultar publicações pendentes:', err);
-    } finally {
-        isProcessing = false;
+        console.error('[Scheduler] Erro ao consultar fila de publicações:', err.message);
     }
 };
 
 const startScheduler = () => {
     console.log('[Scheduler] Motor de agendamento iniciado (verificação a cada 30s).');
-    // Executa imediatamente ao arrancar e depois a cada 30 segundos
-    processPendingPosts();
-    setInterval(processPendingPosts, 30 * 1000);
+    processScheduledPosts();
+    cron.schedule('*/30 * * * * *', processScheduledPosts);
 };
 
-module.exports = {
-    startScheduler
-};
+module.exports = { startScheduler };
