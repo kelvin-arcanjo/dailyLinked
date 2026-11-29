@@ -63,6 +63,17 @@
                     <label for="content">Conteúdo da publicação</label>
                     <textarea id="content" placeholder="Partilha a evolução de um projeto, arquitetura ou aprendizagem técnica..." required></textarea>
 
+                    <label for="media">Imagem ou Vídeo (opcional — máx. 50MB)</label>
+                    <input type="file" id="media" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/webm" style="margin-bottom: 12px; display: block;">
+
+                    <div id="media-preview-container" class="hidden" style="margin-bottom: 16px; position: relative;">
+                        <img id="image-preview" class="hidden" style="max-width: 100%; max-height: 260px; border-radius: 8px; border: 1px solid #ddd;" alt="Pré-visualização">
+                        <video id="video-preview" class="hidden" controls style="max-width: 100%; max-height: 260px; border-radius: 8px; border: 1px solid #ddd;"></video>
+                        <div style="margin-top: 6px;">
+                            <button type="button" id="remove-media-btn" class="btn btn-logout" style="padding: 4px 10px; font-size: 0.8rem;">Remover mídia</button>
+                        </div>
+                    </div>
+
                     <label for="scheduled-at">Data e hora de publicação</label>
                     <input type="datetime-local" id="scheduled-at" required>
 
