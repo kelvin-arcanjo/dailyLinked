@@ -22,7 +22,40 @@ const showFeedback = (message, type = 'success') => {
     setTimeout(() => feedbackEl.classList.add('hidden'), 5000);
 };
 
-// Get JWT Token from OAuth and clean URL... 
+// Preview, image or video...
+const clearMediaSelection = () => {
+    mediaInput.value = '';
+    previewContainer.classList.add('hidden');
+    imagePreview.classList.add('hidden');
+    imagePreview.src = '';
+    videoPreview.classList.add('hidden');
+    videoPreview.src = '';
+};
+
+mediaInput.addEventListener('change', () => {
+    const file = mediaInput.files[0];
+    if (!file) {
+        clearMediaSelection();
+        return;
+    }
+
+    const objectUrl = URL.createObjectURL(file);
+    previewContainer.classList.remove('hidden');
+
+    if (file.type.startsWith('video/')) {
+        imagePreview.classList.add('hidden');
+        videoPreview.src = objectUrl;
+        videoPreview.classList.remove('hidden');
+    } else {
+        videoPreview.classList.add('hidden');
+        imagePreview.src = objectUrl;
+        imagePreview.classList.remove('hidden');
+    }
+});
+
+removeMediaBtn.addEventListener('click', clearMediaSelection);
+
+// Captura o token JWT vindo do redirecionamento OAuth (?token=...)
 const urlParams = new URLSearchParams(window.location.search);
 const urlToken = urlParams.get('token');
 if (urlToken) {
@@ -40,7 +73,6 @@ const logout = () => {
 
 logoutBtn.addEventListener('click', logout);
 
-// Load profile of atutenticated user...
 const loadProfile = async () => {
     const token = getToken();
     if (!token) {
@@ -75,7 +107,6 @@ const loadProfile = async () => {
     }
 };
 
-// List all posts schedule and posted...
 const loadPosts = async () => {
     const token = getToken();
     if (!token) return;
@@ -95,6 +126,9 @@ const loadPosts = async () => {
         postsListEl.innerHTML = posts.map(post => {
             const dateFormatted = new Date(post.scheduled_at).toLocaleString('pt-PT');
             const badgeClass = `badge-${post.status}`;
+            const mediaBadge = post.media_type
+                ? `<span class="badge" style="background:#e8f3ff; color:#0a66c2; margin-left:6px;">${post.media_type === 'video' ? 'VÍDEO' : 'IMAGEM'}</span>`
+                : '';
             const errorHtml = post.error_message
                 ? `<div style="color:#721c24; font-size:0.8rem; margin-top:4px;">Erro: ${post.error_message}</div>`
                 : '';
@@ -102,7 +136,10 @@ const loadPosts = async () => {
             return `
                 <div class="post-item">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                        <span class="badge ${badgeClass}">${post.status}</span>
+                        <div>
+                            <span class="badge ${badgeClass}">${post.status}</span>
+                            ${mediaBadge}
+                        </div>
                         <span class="meta">Agendado para: ${dateFormatted}</span>
                     </div>
                     <div style="white-space:pre-wrap; font-size:0.95rem;">${post.content}</div>
@@ -116,7 +153,6 @@ const loadPosts = async () => {
     }
 };
 
-// Submit a new appointment...
 scheduleForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const token = getToken();
@@ -125,17 +161,21 @@ scheduleForm.addEventListener('submit', async (e) => {
 
     if (!content || !rawDate) return;
 
-    // Converte a data local do input para ISO string (UTC)
-    const scheduled_at = new Date(rawDate).toISOString();
+    const formData = new FormData();
+    formData.append('content', content);
+    formData.append('scheduled_at', new Date(rawDate).toISOString());
+
+    if (mediaInput.files[0]) {
+        formData.append('media', mediaInput.files[0]);
+    }
 
     try {
         const res = await fetch('/posts', {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/json',
                 Authorization: `Bearer ${token}`
             },
-            body: JSON.stringify({ content, scheduled_at })
+            body: formData
         });
 
         const data = await res.json();
@@ -148,6 +188,7 @@ scheduleForm.addEventListener('submit', async (e) => {
         showFeedback('Publicação agendada com sucesso!', 'success');
         contentInput.value = '';
         scheduledAtInput.value = '';
+        clearMediaSelection();
         loadPosts();
     } catch (err) {
         console.error(err);
@@ -155,7 +196,6 @@ scheduleForm.addEventListener('submit', async (e) => {
     }
 });
 
-// The queue is automatically updated every 15 seconds to reflect the scheduler's status...
 setInterval(() => {
     if (getToken() && !dashboardView.classList.contains('hidden')) {
         loadPosts();
