@@ -19,6 +19,45 @@
             max-width: 680px; 
         }
 
+        .brand-watermark {
+            position: fixed;
+            bottom: 24px;
+            right: 28px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            opacity: 0.14;
+            pointer-events: none;
+            user-select: none;
+            z-index: 0;
+            font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .brand-watermark-text {
+            font-size: 13px;
+            line-height: 1;
+            letter-spacing: 0.38em;
+            padding-left: 0.38em;
+            color: #01264b;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .brand-watermark-text span {
+            color: #0284c7;
+            font-weight: 400;
+        }
+
+        @media (max-width: 640px) {
+            .brand-watermark {
+                bottom: 12px;
+                right: 12px;
+                transform: scale(0.75);
+                transform-origin: bottom right;
+            }
+        }
+
         .card { 
             background: #fff; 
             border-radius: 10px; 
@@ -81,7 +120,7 @@
             border-radius: 50%; 
             object-fit: cover; 
         }
-        
+
         textarea { 
             width: 100%; 
             min-height: 120px; 
@@ -92,12 +131,12 @@
             font-size: 0.95rem; 
             margin-bottom: 12px; 
         }
-        
+
         label { display: block; font-weight: 600; 
             font-size: 0.85rem; 
             margin-bottom: 6px; color: #444; 
         }
-        
+
         input[type="datetime-local"] { 
             width: 100%; 
             padding: 10px; 
@@ -106,54 +145,54 @@
             margin-bottom: 16px; 
             font-size: 0.95rem; 
         }
-        
+
         .post-item { 
             border-bottom: 1px solid #eee; 
             padding: 14px 0; 
         }
-        
+
         .post-item:last-child { 
             border-bottom: none; 
         }
-        
+
         .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; }
         .badge-pending { 
             background: #fff3cd; 
             color: #856404; 
         }
-        
+
         .badge-published { 
             background: #d4edda; 
             color: #155724; 
         }
-        
+
         .badge-failed { 
             background: #f8d7da; 
             color: #721c24; 
         }
-        
+
         .meta { 
             font-size: 0.8rem; 
             color: #666; 
             margin-top: 6px; 
         }
-        
+
         .hidden { 
             display: none; 
         }
-        
+
         .alert { 
             padding: 10px 14px; 
             border-radius: 8px; 
             margin-bottom: 14px; 
             font-size: 0.9rem; 
         }
-        
+
         .alert-success { 
             background: #d4edda; 
             color: #155724; 
         }
-        
+
         .alert-error { 
             background: #f8d7da; 
             color: #721c24; 
