@@ -152,12 +152,12 @@ sequenceDiagram
 
 ## Instalação & Configuração
 
-# Clonar o repositório
+# Clonar o repositorio
 git clone [https://github.com/kelvin-arcanjo/dailyLinked.git](https://github.com/kelvin-arcanjo/dailyLinked.git)
 cd dailyLinked
 
-# Instalar dependências
+# Instalar dependencias
 npm install
 
-# Configurar variáveis de ambiente
+# Configurar variaveis de ambiente
 cp .env.example .env
