@@ -125,3 +125,31 @@ sequenceDiagram
 |  Base de dados | PostgreSQL | Utilizadores e posts |
 |  Automação | node-cron | Publicação assíncrona |
 |  Integração | LinkedIn API v2 | Upload e publicação |
+
+
+## Estrutura dailyLinked
+
+dailyLinked/
+├── database/
+│   └── schema.sql              # Definição das tabelas users e posts
+├── src/
+│   ├── config/
+│   │   └── db.js               # Pool de ligação ao PostgreSQL
+│   ├── controllers/
+│   │   ├── authController.js   # Fluxo OAuth 2.0 e emissão de JWT
+│   │   └── postController.js   # Criação e listagem de agendamentos
+│   ├── jobs/
+│   │   └── postScheduler.js    # Worker em segundo plano (30s)
+│   ├── middlewares/
+│   │   ├── authMiddleware.js   # Validação de Bearer Token (JWT)
+│   │   └── uploadMiddleware.js # Configuração do Multer e filtros MIME
+│   ├── public/
+│   │   ├── images/             # Favicon e ativos visuais
+│   │   ├── app.js              # Lógica da interface e consumo da API
+│   │   ├── index.html          # Painel principal e marca d'água
+│   │   └── style.css           # Estilização e identidade visual
+│   ├── services/
+│   │   └── linkedinService.js  # Comunicação HTTP com a API do LinkedIn
+│   └── server.js               # Ponto de entrada da aplicação Express
+├── .env.example                # Modelo de variáveis de ambiente
+└── package.json
