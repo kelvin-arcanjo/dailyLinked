@@ -148,3 +148,16 @@ sequenceDiagram
 
 > [!IMPORTANT]
 > Na sua aplicação LinkedIn, ative os produtos **Sign In with LinkedIn using OpenID Connect** e **Share on LinkedIn**.
+
+
+## Instalação & Configuração
+
+# Clonar o repositório
+git clone [https://github.com/kelvin-arcanjo/dailyLinked.git](https://github.com/kelvin-arcanjo/dailyLinked.git)
+cd dailyLinked
+
+# Instalar dependências
+npm install
+
+# Configurar variáveis de ambiente
+cp .env.example .env
