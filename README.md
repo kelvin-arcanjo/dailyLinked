@@ -167,7 +167,7 @@ cp .env.example .env
 
 <div align="center">
 
-<img src="src/public/images/arcanjo-labs.png" alt="Logótipo da Arcanjo Labs" width="220">
+<img src="src/public/images/ArcanjoLabs.png" alt="Logótipo da Arcanjo Labs" width="220">
 
 ### Kelvin Arcanjo
 
