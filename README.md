@@ -161,3 +161,18 @@ npm install
 
 # Configurar variaveis de ambiente
 cp .env.example .env
+
+
+##  Autor
+
+<div align="center">
+
+<img src="src/public/images/arcanjo-labs.png" alt="Logótipo da Arcanjo Labs" width="220">
+
+### Kelvin Arcanjo
+
+Desenvolvido por **Kelvin Arcanjo** — **Arcanjo Labs**
+
+![Arcanjo Labs](https://img.shields.io/badge/Arcanjo-Labs-22D3EE?style=for-the-badge&labelColor=0B1326)
+
+</div>
