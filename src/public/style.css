@@ -70,7 +70,6 @@
     overflow: hidden;
 }
 
-/* Filete luminoso sutil em ciano no canto superior direito do card */
 .card::after {
     content: "";
     position: absolute;
