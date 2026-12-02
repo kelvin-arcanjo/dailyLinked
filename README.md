@@ -153,3 +153,21 @@ dailyLinked/
 │   └── server.js               # Ponto de entrada da aplicação Express
 ├── .env.example                # Modelo de variáveis de ambiente
 └── package.json
+
+
+## Como Executar Localmente
+
+### Pré-requisitos
+
+![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-14%2B-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
+![LinkedIn](https://img.shields.io/badge/LinkedIn-Developers-0A66C2?style=for-the-badge)
+
+| Requisito | Versão / Configuração |
+|---|---|
+| 🟢 **Node.js** | v18 ou superior |
+| 🐘 **PostgreSQL** | v14 ou superior |
+| 🔗 **App no [LinkedIn Developers](https://developer.linkedin.com/)** | Com os dois produtos abaixo ativados |
+
+> [!IMPORTANT]
+> Na sua aplicação LinkedIn, ative os produtos **Sign In with LinkedIn using OpenID Connect** e **Share on LinkedIn**.
