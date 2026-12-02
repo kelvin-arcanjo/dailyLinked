@@ -18,21 +18,110 @@ O **dailyLinked** foi arquitetado para oferecer controlo total sobre a fila edit
 
 ## Arquitetura e Fluxo de Dados
 
-```text
-[Cliente Web (HTML/CSS/JS)]
-       │
-       ├── 1. Login OAuth 2.0 ──► [LinkedIn Authorization Server]
-       │                                    │
-       │◄── 2. JWT Próprio ◄── [Express Auth Controller] ──► [PostgreSQL (users)]
-       │
-       ├── 3. POST /posts (Bearer JWT + FormData/Mídia)
-       │         │
-       │         ▼
-       │   [Multer Storage (uploads/)] + [PostgreSQL (posts: status='pending')]
-       │
-       └── 4. Worker Assíncrono (a cada 30s via node-cron)
-                 │
-                 ├── Regista Asset (/v2/assets?action=registerUpload)
-                 ├── Upload Binário (PUT uploadUrl)
-                 ├── Publica Conteúdo (/v2/ugcPosts)
-                 └── Atualiza DB ('published') + Remove ficheiro local
+> **DailyLinked** agenda publicações no LinkedIn: o utilizador autentica-se, cria o post e um worker assíncrono trata do resto.
+
+```mermaid
+flowchart LR
+    subgraph FE[" Frontend"]
+        WEB["Cliente Web<br/>HTML · CSS · JS"]
+    end
+
+    subgraph BE[" Backend · Node.js"]
+        AUTH[" Auth Controller<br/>Express"]
+        API[" POST /posts<br/>JWT + Multer"]
+        CRON[" Worker<br/>node-cron · 30s"]
+    end
+
+    subgraph DATA[" Persistência"]
+        USERS[("PostgreSQL<br/>users")]
+        POSTS[("PostgreSQL<br/>posts")]
+        FILES[/"uploads/"/]
+    end
+
+    subgraph LI[" LinkedIn"]
+        OAUTH["OAuth 2.0<br/>Authorization Server"]
+        LAPI["API v2<br/>assets · ugcPosts"]
+    end
+
+    WEB -->|"① Login"| OAUTH
+    OAUTH -->|"Authorization code"| AUTH
+    AUTH --> USERS
+    AUTH -->|"② JWT próprio"| WEB
+    WEB -->|"③ Bearer JWT + FormData"| API
+    API -->|"status: pending"| POSTS
+    API -->|"média"| FILES
+    POSTS -->|"④ posts pendentes"| CRON
+    FILES --> CRON
+    CRON -->|"⑤ upload + publicação"| LAPI
+    CRON -->|"⑥ status: published"| POSTS
+    CRON -.->|"remove ficheiro"| FILES
+
+    classDef front fill:#E0F2FE,stroke:#0284C7,stroke-width:2px,color:#0C4A6E
+    classDef back fill:#DCFCE7,stroke:#16A34A,stroke-width:2px,color:#14532D
+    classDef data fill:#FEF3C7,stroke:#D97706,stroke-width:2px,color:#78350F
+    classDef linkedin fill:#0A66C2,stroke:#004182,stroke-width:2px,color:#FFFFFF
+
+    class WEB front
+    class AUTH,API,CRON back
+    class USERS,POSTS,FILES data
+    class OAUTH,LAPI linkedin
+
+    style FE fill:transparent,stroke:#0284C7,stroke-dasharray:5 5
+    style BE fill:transparent,stroke:#16A34A,stroke-dasharray:5 5
+    style DATA fill:transparent,stroke:#D97706,stroke-dasharray:5 5
+    style LI fill:transparent,stroke:#0A66C2,stroke-dasharray:5 5
+```
+
+### 🔄 Ciclo de vida de uma publicação
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as  Utilizador
+    participant S as  Servidor Express
+    participant DB as  PostgreSQL
+    participant W as  Worker
+    participant L as  LinkedIn
+
+    rect rgba(2, 132, 199, 0.12)
+        Note over U,L: Autenticação
+        U->>L: Login OAuth 2.0
+        L->>S: Authorization code
+        S->>L: Troca o code por access token
+        L-->>S: Access token
+        S->>DB: Guarda o utilizador
+        S-->>U: JWT próprio
+    end
+
+    rect rgba(217, 119, 6, 0.12)
+        Note over U,DB: Agendamento
+        U->>S: POST /posts (Bearer JWT + média)
+        S->>S: Multer grava em uploads/
+        S->>DB: Cria post (pending)
+    end
+
+    rect rgba(22, 163, 74, 0.12)
+        Note over DB,L: Publicação assíncrona (a cada 30s)
+        W->>DB: Procura posts pendentes
+        DB-->>W: Posts a publicar
+        W->>L: POST /v2/assets?action=registerUpload
+        L-->>W: uploadUrl + asset
+        W->>L: PUT uploadUrl (binário)
+        W->>L: POST /v2/ugcPosts
+        L-->>W: Publicação criada
+        W->>DB: Atualiza para published
+        W->>W: Remove o ficheiro local
+    end
+```
+
+###  Stack
+
+| Camada | Tecnologia | Responsabilidade |
+|---|---|---|
+|  Frontend | HTML, CSS, JavaScript | Login e criação de posts |
+|  API | Node.js, Express | Autenticação e endpoints |
+|  Segurança | OAuth 2.0, JWT | Identidade e sessão |
+|  Média | Multer | Armazenamento temporário |
+|  Base de dados | PostgreSQL | Utilizadores e posts |
+|  Automação | node-cron | Publicação assíncrona |
+|  Integração | LinkedIn API v2 | Upload e publicação |
