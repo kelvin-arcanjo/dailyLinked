@@ -25,6 +25,16 @@ app.get('/profile', verifyToken, getProfile);
 app.post('/posts', verifyToken, upload.single('media'),createPost);
 app.get('/posts', verifyToken, getUserPosts);
 
+// Health check to monitorization of deploy in production...
+app.get('/health', (req, res) => {
+    res.status(200).json({
+        status: 'ok',
+        service: 'dailyLinked',
+        uptime: Math.floor(process.uptime()),
+        timestamp: new Date().toISOString()
+    });
+});
+
 // Server entry point...
 app.listen(PORT, () => {
     console.log(`Servidor a rodar na porta ${PORT}`);
