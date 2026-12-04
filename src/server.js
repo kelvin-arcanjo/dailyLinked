@@ -1,5 +1,13 @@
 const express = require('express');
 require('dotenv').config();
+const fs = require('fs');
+const path = require('path');
+
+const uploadsDir = path.join(__dirname, '..', 'uploads');
+if (!fs.existsSync(uploadsDir)) {
+    fs.mkdirSync(uploadsDir, { recursive: true });
+}
+
 const { redirectToLinkedIn, handleLinkedInCallback, getProfile } = require('./controllers/authController');
 const { verifyToken } = require('./middlewares/authMiddleware');
 const { createPost, getUserPosts } = require('./controllers/postController');
