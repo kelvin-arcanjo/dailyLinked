@@ -55,6 +55,7 @@ const getUserPosts = async (req, res) => {
             FROM posts
             WHERE user_id = $1
             ORDER BY scheduled_at DESC
+            LIMIT 50
         `;
 
         const result = await db.query(queryText, [userId]);
