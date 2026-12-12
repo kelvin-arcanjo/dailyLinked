@@ -3,10 +3,16 @@ const db = require('../config/db.js');
 const jwt = require('jsonwebtoken');
 
 // LinkedIn OAuth 2.0 configuration variables from environment...
+
 const CLIENT_ID = process.env.LINKEDIN_CLIENT_ID;
 const CLIENT_SECRET = process.env.LINKEDIN_CLIENT_SECRET;
 const REDIRECT_URI = process.env.LINKEDIN_REDIRECT_URI;
 
+// TikTok OAuth 2.0 configuration variables from environment...
+
+const TIKTOK_CLIENT_KEY = process.env.TIKTOK_CLIENT_KEY;
+const TIKTOK_CLIENT_SECRET = process.env.TIKTOK_CLIENT_SECRET;
+const TIKTOK_REDIRECT_URI = process.env.TIKTOK_REDIRECT_URI;
 
 const redirectToLinkedIn = (req, res) => {
     // Standard OAuth 2.0 scopes for OpenID Connect profile & email access...
@@ -112,6 +118,98 @@ const handleLinkedInCallback = async (req, res) => {
         return res.status(500).json({ error: 'Internal server error during authentication' });
     }
 };
+
+
+// ==========================================
+// TIKTOK OAUTH 2.0 FLOW
+// ==========================================
+
+const redirectToTikTok = (req , res) => {
+    try {
+        let userId = 1;
+        if(req,query.token) {
+            const decoded  = jwt.verify(req.query.token, process.env.JWT_SECRET);
+            userId = decoded.userId;
+
+        } else if (req.user?.userId) {
+            userId = req.user.userId;
+        }
+
+        const state = jwt.sign({
+            userId: userId
+        }, process.env.JWT_SECRET, {
+            expiresIn: '10m'
+        });
+
+        const scope = encodeURIComponent('user.info.basic,video.upload,video.publish');
+
+        const tiktokAuthUrl = `https://www.tiktok.com/v2/auth/authorize/?client_key=${TIKTOK_CLIENT_KEY}&scope=${scope}&response_type=code&redirect_uri=${encodeURIComponent(TIKTOK_REDIRECT_URI)}&state=${state}`;
+
+        return res.redirect(tiktokAuthUrl);
+
+    } catch (err) {
+        console.error('Error initiating TikTok OAuth:', err);
+        return res.status(401).json({ error: 'Invalid or expired session token for TikTok connection' });
+    }
+}
+
+const handleTikTokCallback = async (req , res) => {
+    const { code, state, error, error_description } = req.query;
+
+    if (error) {
+        console.log('TikTok OAuth error:', error, error_description);
+        return res.redirect(`/?tiktok_error=${encodeURIComponent(error_description || error)}`);
+    }
+
+    if (!code || !state) {
+        return res.status(400).json({ error: 'Authorization code or state not provided' });
+    }
+
+    try {
+        const decodedState = jwt.verify(state, process.env.JWT_SECRET);
+        const userId = decodedState.userId;
+
+        const tokenParams = new URLSearchParams({
+            client_key: TIKTOK_CLIENT_KEY,
+            client_secret: TIKTOK_CLIENT_SECRET,
+            code,
+            grant_type: 'authorization_code',
+            redirect_uri: TIKTOK_REDIRECT_URI
+        })
+
+        const tokenResponse = await axios.post(
+            'https://open.tiktokapis.com/v2/oauth/token/',
+            tokenParams.toString(),
+            {
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'Cache-Control': 'no-cache'
+                }
+            }
+        );
+
+        const {
+            open_id: tiktokOpenId,
+            access_token: accessToken,
+            refresh_token: refreshToken,
+            refresh_expires_in: refreshExpiresIn
+        } = tokenResponse.data;
+
+        if (!accessToken || !tiktokOpenId) {
+            console.log('Unexpected TikTok token response:', tokenResponse.data);
+            return res.status(400).json({ error: 'Failed to retrieve TikTok access token', details: tokenResponse.data });
+        }
+
+        const tokenExpiresAt = expiresIn
+            ? new Date(Date.now() + expiresIn * 1000)
+            : null;
+
+        const refreshTokenExpiresAt = refreshExpiresIn
+            ? new Date(Date.now() + refreshExpiresIn * 1000)
+            : null;
+
+    } 
+}
 
 async function getProfile(req , res) {
     try {
