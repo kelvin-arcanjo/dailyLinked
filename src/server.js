@@ -8,7 +8,7 @@ if (!fs.existsSync(uploadsDir)) {
     fs.mkdirSync(uploadsDir, { recursive: true });
 }
 
-const { redirectToLinkedIn, handleLinkedInCallback, getProfile } = require('./controllers/authController');
+const { redirectToLinkedIn, handleLinkedInCallback, redirectToTikTok, handleTikTokCallback,  getProfile } = require('./controllers/authController');
 const { verifyToken } = require('./middlewares/authMiddleware');
 const { createPost, getUserPosts } = require('./controllers/postController');
 const { startScheduler } = require('./jobs/postScheduler');
@@ -27,8 +27,8 @@ app.get('/', (req, res) => {
 // Auth Routes...
 app.get('/auth/linkedin', redirectToLinkedIn);
 app.get('/auth/linkedin/callback', handleLinkedInCallback);
-app.get('/auth/tiktok', authController.redirectToTikTok);
-app.get('/auth/tiktok/callback', authController.handleTikTokCallback);
+app.get('/auth/tiktok', redirectToTikTok);
+app.get('/auth/tiktok/callback', handleTikTokCallback);
 app.get('/profile', verifyToken, getProfile);
 
 // Post Scheduling Routes...
