@@ -208,6 +208,29 @@ const handleTikTokCallback = async (req , res) => {
             ? new Date(Date.now() + refreshExpiresIn * 1000)
             : null;
 
+        let accountName = 'TikTok Account';
+        let avatarUrl = null;
+
+        try {
+            const profileResponse = await axios.get(
+                'https://open.tiktokapis.com/v2/user/info/?fields=open_id,display_name,avatar_url',
+                {
+                    headers: {
+                        Authorization: `Bearer ${accessToken}`
+                    }
+                }
+            );
+
+            const userProfile = profileResponse.data?.data?.user;
+            if (userProfile) {
+                accountName = userProfile.display_name || accountName;
+                avatarUrl = userProfile.avatar_url || null;
+            }
+
+        } catch (error) {
+            console.error('Error fetching TikTok profile:', error);
+        }
+
     } 
 }
 
