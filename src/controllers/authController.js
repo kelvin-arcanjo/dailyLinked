@@ -153,7 +153,7 @@ const redirectToTikTok = (req , res) => {
     }
 }
 
-const handleTikTokCallback = async (req , res) => {
+const handleTikTokCallback = async (req, res) => {
     const { code, state, error, error_description } = req.query;
 
     if (error) {
@@ -170,12 +170,12 @@ const handleTikTokCallback = async (req , res) => {
         const userId = decodedState.userId;
 
         const tokenParams = new URLSearchParams({
-            client_key: TIKTOK_CLIENT_KEY,
-            client_secret: TIKTOK_CLIENT_SECRET,
+            client_key: process.env.TIKTOK_CLIENT_KEY || TIKTOK_CLIENT_KEY,
+            client_secret: process.env.TIKTOK_CLIENT_SECRET || TIKTOK_CLIENT_SECRET,
             code,
             grant_type: 'authorization_code',
-            redirect_uri: TIKTOK_REDIRECT_URI
-        })
+            redirect_uri: process.env.TIKTOK_REDIRECT_URI || TIKTOK_REDIRECT_URI
+        });
 
         const tokenResponse = await axios.post(
             'https://open.tiktokapis.com/v2/oauth/token/',
@@ -192,7 +192,9 @@ const handleTikTokCallback = async (req , res) => {
             open_id: tiktokOpenId,
             access_token: accessToken,
             refresh_token: refreshToken,
-            refresh_expires_in: refreshExpiresIn
+            expires_in: expiresIn,
+            refresh_expires_in: refreshExpiresIn,
+            scope: grantedScope
         } = tokenResponse.data;
 
         if (!accessToken || !tiktokOpenId) {
@@ -201,11 +203,11 @@ const handleTikTokCallback = async (req , res) => {
         }
 
         const tokenExpiresAt = expiresIn
-            ? new Date(Date.now() + expiresIn * 1000)
+            ? new Date(Date.now() + Number(expiresIn) * 1000)
             : null;
 
         const refreshTokenExpiresAt = refreshExpiresIn
-            ? new Date(Date.now() + refreshExpiresIn * 1000)
+            ? new Date(Date.now() + Number(refreshExpiresIn) * 1000)
             : null;
 
         let accountName = 'TikTok Account';
@@ -226,15 +228,14 @@ const handleTikTokCallback = async (req , res) => {
                 accountName = userProfile.display_name || accountName;
                 avatarUrl = userProfile.avatar_url || null;
             }
-
-        } catch (error) {
-            console.error('Error fetching TikTok profile:', error);
+        } catch (profileErr) {
+            console.error('Error fetching TikTok profile:', profileErr.response?.data || profileErr.message);
         }
 
         const scopesValue = grantedScope || 'user.info.basic,video.upload,video.publish';
 
         const queryText = `
-            INSERT INTO tiktok_accounts (
+            INSERT INTO social_accounts (
                 user_id,
                 provider,
                 provider_account_id,
@@ -277,12 +278,11 @@ const handleTikTokCallback = async (req , res) => {
         console.log('TikTok account saved in social_accounts:', dbResult.rows[0]);
 
         return res.redirect('/?tiktok_connected=true');
-
     } catch (err) {
         console.error('Error during TikTok authentication:', err.response?.data || err.message);
         return res.status(500).json({ error: 'Internal server error during TikTok authentication' });
     }
-}
+};
 
 async function getProfile(req , res) {
     try {
