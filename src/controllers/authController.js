@@ -276,7 +276,10 @@ const handleTikTokCallback = async (req , res) => {
 
         return res.redirect('/?tiktok_connected=true');
 
-    } 
+    } catch (err) {
+        console.error('Error during TikTok authentication:', err.response?.data || err.message);
+        return res.status(500).json({ error: 'Internal server error during TikTok authentication' });
+    }
 }
 
 async function getProfile(req , res) {
