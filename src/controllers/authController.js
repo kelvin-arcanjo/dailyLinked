@@ -231,6 +231,49 @@ const handleTikTokCallback = async (req , res) => {
             console.error('Error fetching TikTok profile:', error);
         }
 
+        const queryText = `
+            INSERT INTO tiktok_accounts (
+                user_id,
+                provider,
+                provider_account_id,
+                account_name,
+                avatar_url,
+                access_token,
+                refresh_token,
+                token_expires_at,
+                refresh_token_expires_at,
+                scopes,
+                updated_at
+            )
+            VALUES ($1, 'tiktok', $2, $3, $4, $5, $6, $7, $8, $9, NOW())
+            ON CONFLICT (user_id, provider, provider_account_id)
+            DO UPDATE SET
+                account_name = EXCLUDED.account_name,
+                avatar_url = EXCLUDED.avatar_url,
+                access_token = EXCLUDED.access_token,
+                refresh_token = EXCLUDED.refresh_token,
+                token_expires_at = EXCLUDED.token_expires_at,
+                refresh_token_expires_at = EXCLUDED.refresh_token_expires_at,
+                scopes = EXCLUDED.scopes,
+                updated_at = NOW()
+            RETURNING id, provider, account_name;
+        `;
+
+        const queryValues = [
+            userId,
+            tiktokOpenId,
+            accountName,
+            avatarUrl,
+            accessToken,
+            refreshToken,
+            tokenExpiresAt,
+            refreshTokenExpiresAt,
+            scope
+        ];
+
+        const dbResult = await db.query(queryText, queryValues);
+        console.log('TikTok account saved in social_accounts:', dbResult.rows[0]);
+
     } 
 }
 
