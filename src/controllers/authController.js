@@ -127,7 +127,7 @@ const handleLinkedInCallback = async (req, res) => {
 const redirectToTikTok = (req , res) => {
     try {
         let userId = 1;
-        if(req,query.token) {
+        if(req.query.token) {
             const decoded  = jwt.verify(req.query.token, process.env.JWT_SECRET);
             userId = decoded.userId;
 
