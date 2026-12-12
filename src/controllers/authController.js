@@ -231,6 +231,8 @@ const handleTikTokCallback = async (req , res) => {
             console.error('Error fetching TikTok profile:', error);
         }
 
+        const scopesValue = grantedScope || 'user.info.basic,video.upload,video.publish';
+
         const queryText = `
             INSERT INTO tiktok_accounts (
                 user_id,
@@ -268,7 +270,7 @@ const handleTikTokCallback = async (req , res) => {
             refreshToken,
             tokenExpiresAt,
             refreshTokenExpiresAt,
-            scope
+            scopesValue
         ];
 
         const dbResult = await db.query(queryText, queryValues);
