@@ -274,6 +274,8 @@ const handleTikTokCallback = async (req , res) => {
         const dbResult = await db.query(queryText, queryValues);
         console.log('TikTok account saved in social_accounts:', dbResult.rows[0]);
 
+        return res.redirect('/?tiktok_connected=true');
+
     } 
 }
 
