@@ -23,3 +23,25 @@ CREATE TABLE IF NOT EXISTS posts (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS social_accounts (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    provider VARCHAR(50) NOT NULL,
+    provider_account_id VARCHAR(255) NOT NULL,
+    account_name VARCHAR(255),                  
+    avatar_url TEXT,                             
+    access_token TEXT NOT NULL,                  
+    refresh_token TEXT,                  
+    token_expires_at TIMESTAMP WITH TIME ZONE,   
+    refresh_expires_at TIMESTAMP WITH TIME ZONE, 
+    scopes TEXT,                                 
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT unique_user_provider_account UNIQUE (user_id, provider, provider_account_id)
+);
+
+-- Index To faster the Queries from scheduler... 
+
+CREATE INDEX IF NOT EXISTS idx_social_accounts_user_provider ON social_accounts (user_id, provider);
