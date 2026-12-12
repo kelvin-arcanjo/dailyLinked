@@ -310,5 +310,7 @@ async function getProfile(req , res) {
 module.exports = {
     redirectToLinkedIn,
     handleLinkedInCallback,
+    redirectToTikTok,
+    handleTikTokCallback,
     getProfile
 }; 
