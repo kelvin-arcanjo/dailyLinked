@@ -27,6 +27,8 @@ app.get('/', (req, res) => {
 // Auth Routes...
 app.get('/auth/linkedin', redirectToLinkedIn);
 app.get('/auth/linkedin/callback', handleLinkedInCallback);
+app.get('/auth/tiktok', authController.redirectToTikTok);
+app.get('/auth/tiktok/callback', authController.handleTikTokCallback);
 app.get('/profile', verifyToken, getProfile);
 
 // Post Scheduling Routes...
