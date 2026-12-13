@@ -37,6 +37,15 @@
                 <div id="feedback" class="alert hidden"></div>
 
                 <form id="schedule-form">
+
+                    <label>Plataforma de destino</label>
+                    <div class="platform-selector" role="group" aria-label="Escolher Plataforma">
+                        <button type="button" class="platform-option active" data-platform="linkedin">LinkedIn</button>
+                        <button type="button" class="platform-option" data-platform="tiktok">TikTok</button>
+                    </div>
+
+                    <input type="hidden" id="platform" name="platform" value="linkedin">
+
                     <label for="content">Conteúdo da publicação</label>
                     <textarea id="content" placeholder="Partilha a evolução de um projeto, arquitetura ou aprendizagem técnica..." required></textarea>
 
