@@ -126,7 +126,7 @@ const handleLinkedInCallback = async (req, res) => {
 
 const redirectToTikTok = (req , res) => {
     try {
-        let userId = 1;
+        let userId = null;
         if(req.query.token) {
             const decoded  = jwt.verify(req.query.token, process.env.JWT_SECRET);
             userId = decoded.userId;
@@ -234,6 +234,36 @@ const handleTikTokCallback = async (req, res) => {
 
         const scopesValue = grantedScope || 'user.info.basic,video.upload,video.publish';
 
+        let sessionUserId = userId;
+
+        if (!sessionUserId) {
+            const linkedAccount = await db.query(
+                `SELECT user_id FROM social_accounts WHERE provider = 'tiktok' AND provider_account_id = $1 LIMIT 1`,
+                [tiktokOpenId]
+            );
+            if (linkedAccount.rows.length > 0 && linkedAccount.rows[0].user_id) {
+                sessionUserId = linkedAccount.rows[0].user_id;
+            }
+        }
+
+        if (!sessionUserId) {
+            const syntheticEmail = `tiktok_${tiktokOpenId}@tiktok.local`;
+            const upsertedUser = await db.query(
+                `
+                INSERT INTO users (name, email, avatar_url, updated_at)
+                VALUES ($1, $2, $3, NOW())
+                ON CONFLICT (email)
+                DO UPDATE SET
+                    name = EXCLUDED.name,
+                    avatar_url = EXCLUDED.avatar_url,
+                    updated_at = NOW()
+                RETURNING id
+                `,
+                [accountName, syntheticEmail, avatarUrl]
+            );
+            sessionUserId = upsertedUser.rows[0].id;
+        }
+
         const queryText = `
             INSERT INTO social_accounts (
                 user_id,
@@ -263,7 +293,7 @@ const handleTikTokCallback = async (req, res) => {
         `;
 
         const queryValues = [
-            userId,
+            sessionUserId,
             tiktokOpenId,
             accountName,
             avatarUrl,
@@ -277,7 +307,18 @@ const handleTikTokCallback = async (req, res) => {
         const dbResult = await db.query(queryText, queryValues);
         console.log('TikTok account saved in social_accounts:', dbResult.rows[0]);
 
-        return res.redirect('/?tiktok_connected=true');
+        const token = jwt.sign(
+            {
+                userId: sessionUserId,
+                provider: 'tiktok',
+                tiktokOpenId
+            },
+            process.env.JWT_SECRET,
+            { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
+        );
+
+        return res.redirect(`/?token=${token}`);
+
     } catch (err) {
         console.error('Error during TikTok authentication:', err.response?.data || err.message);
         return res.status(500).json({ error: 'Internal server error during TikTok authentication' });
@@ -293,12 +334,31 @@ async function getProfile(req , res) {
             [userId]
         )
 
-        if (result.rows.length === 0){
-            return res.status(404).json({ message: 'User not found' }) 
+        if (result.rows.length > 0) {
+            return res.status(200).json({
+                user: result.rows[0]
+            });
+        }
+
+        const tiktokResult = await db.query(
+            `
+                SELECT user_id AS id, account_name AS name, avatar_url, updated_at AS created_at
+                FROM social_accounts
+                WHERE user_id = $1 AND provider = 'tiktok'
+                LIMIT 1
+            `,
+            [userId]
+        );
+
+        if (tiktokResult.rows.length === 0) {
+            return res.status(404).json({ message: 'User not found' });
         }
 
         return res.status(200).json({
-            user: result.rows[0]
+            user: {
+                ...tiktokResult.rows[0],
+                email: ''
+            }
         })
 
     } catch (err) {
