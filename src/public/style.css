@@ -140,6 +140,12 @@ p.subtitle {
     padding: 6px 14px; font-size: 0.85rem; 
 }
 
+.auth-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
 .header-bar { 
     display: flex; justify-content: space-between; 
     align-items: center; 
