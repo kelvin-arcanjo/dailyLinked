@@ -183,7 +183,9 @@ scheduleForm.addEventListener('submit', async (e) => {
 
     if (!content || !rawDate) return;
 
+    const platform = platformInput ? platformInput.value : 'linkedin';
     const formData = new FormData();
+    formData.append('platform', platform);
     formData.append('content', content);
     formData.append('scheduled_at', new Date(rawDate).toISOString());
 
@@ -212,6 +214,7 @@ scheduleForm.addEventListener('submit', async (e) => {
         scheduledAtInput.value = '';
         clearMediaSelection();
         loadPosts();
+
     } catch (err) {
         console.error(err);
         showFeedback('Falha de comunicação com o servidor.', 'error');
