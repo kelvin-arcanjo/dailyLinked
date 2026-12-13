@@ -218,6 +218,17 @@ scheduleForm.addEventListener('submit', async (e) => {
         clearMediaSelection();
         loadPosts();
 
+        if (platformInput && platformButtons.length > 0) {
+        platformInput.value = 'linkedin';
+        platformButtons.forEach((item) => {
+        item.classList.toggle('active', item.dataset.platform === 'linkedin');
+    });
+
+    if (contentTextArea) {
+        contentTextArea.placeholder = 'Partilha a evolução de um projeto, arquitetura ou aprendizagem técnica...';
+    }
+}
+
     } catch (err) {
         console.error(err);
         showFeedback('Falha de comunicação com o servidor.', 'error');
