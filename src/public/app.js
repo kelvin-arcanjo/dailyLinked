@@ -1,4 +1,7 @@
 const loginView = document.getElementById('login-view');
+const platformInput = document.getElementById('platform');
+const platformButtons = document.querySelectorAll('.platform-option');
+const contentTextArea = document.getElementById('content');
 const dashboardView = document.getElementById('dashboard-view');
 const userAvatar = document.getElementById('user-avatar');
 const userName = document.getElementById('user-name');
@@ -14,6 +17,25 @@ const removeMediaBtn = document.getElementById('remove-media-btn');
 const scheduledAtInput = document.getElementById('scheduled-at');
 const feedbackEl = document.getElementById('feedback');
 const postsListEl = document.getElementById('posts-list');
+
+if (platformInput && platformButtons.length > 0) {
+    platformButtons.forEach((btn) => {
+        btn.addEventListener('click' , () => {
+            const selected = btn.dataset.platform;
+            platformInput.value = selected;
+
+            platformButtons.forEach((item) => item.classList.remove('active'));
+            btn.classList.add('active');
+
+            if (contentTextarea) {
+                contentTextarea.placeholder =
+                    selected === 'tiktok'
+                        ? 'Escreve a legenda do vídeo para o TikTok (#hashtags, resumo técnico)...'
+                        : 'Partilha a evolução de um projeto, arquitetura ou aprendizagem técnica...';
+            }
+        })
+    })
+}
 
 const showFeedback = (message, type = 'success') => {
     feedbackEl.textContent = message;
