@@ -112,11 +112,25 @@ p.subtitle {
     box-shadow: 0 4px 12px rgba(1, 38, 75, 0.2);
 }
 
+.btn_linkedin {
+    background: #01264b;
+}
+
+.btn_tiktok {
+    background: #0f172a;
+    border-color: #22d3ee;
+}
+
 .btn:hover {
     background: #063566;
     border-color: #22D3EE;
     box-shadow: 0 6px 16px rgba(34, 211, 238, 0.25);
     transform: translateY(-1px);
+}
+
+.btn_tiktok:hover {
+    background: #1e293b;
+    border-color: #22d3ee;
 }
 
 .btn-logout { 
