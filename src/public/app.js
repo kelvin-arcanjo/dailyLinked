@@ -148,6 +148,8 @@ const loadPosts = async () => {
         postsListEl.innerHTML = posts.map(post => {
             const dateFormatted = new Date(post.scheduled_at).toLocaleString('pt-PT');
             const badgeClass = `badge-${post.status}`;
+            const platformName = (post.platform || 'linkedin').toUpperCase();
+            const platformBadge = `<span class="badge" style="background:${post.platform === 'tiktok' ? '#000000' : '#01264b'}; color:#ffffff; margin-right:6px;">${platformName}</span>`;
             const mediaBadge = post.media_type
                 ? `<span class="badge" style="background:#e8f3ff; color:#0a66c2; margin-left:6px;">${post.media_type === 'video' ? 'VÍDEO' : 'IMAGEM'}</span>`
                 : '';
@@ -160,6 +162,7 @@ const loadPosts = async () => {
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
                         <div>
                             <span class="badge ${badgeClass}">${post.status}</span>
+                            ${platformBadge}
                             ${mediaBadge}
                         </div>
                         <span class="meta">Agendado para: ${dateFormatted}</span>
