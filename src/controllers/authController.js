@@ -1,6 +1,7 @@
 const axios = require('axios');
 const db = require('../config/db.js');
 const jwt = require('jsonwebtoken');
+const crypto = require('crypto')
 
 // LinkedIn OAuth 2.0 configuration variables from environment...
 
