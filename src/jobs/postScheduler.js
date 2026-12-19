@@ -11,6 +11,7 @@ const processScheduledPosts = async () => {
                 p.content,
                 p.media_path,
                 p.media_type,
+                p.platform,
                 u.linkedin_id,
                 u.linkedin_access_token,
                 u.linkedin_token_expires_at
