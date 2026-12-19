@@ -3,11 +3,18 @@ const fs = require('fs');
 const db = require('../config/db');
 const { publishPostToLinkedIn } = require('../services/linkedinService');
 
+const cleanUpMedia = (mediaPath) => {
+    if (mediaPath && fs.existsSync(mediaPath)) {
+        fs.unlinkSync(mediaPath);
+    }
+};
+
 const processScheduledPosts = async () => {
     try {
         const queryText = `
             SELECT
                 p.id,
+                p.user_id,
                 p.content,
                 p.media_path,
                 p.media_type,
@@ -25,7 +32,51 @@ const processScheduledPosts = async () => {
         const { rows: duePosts } = await db.query(queryText);
 
         for (const post of duePosts) {
+            
+            const platform = (post.platform || 'linkedin').toLowerCase();
+
             try {
+
+                //  ------To TikTok-------
+
+                if (platform === 'tiktok') {
+                    const account = await getSocialAccount({
+                        userId: post.user_id, provider: 'tiktok'
+                    });
+
+                    if (!account || !account.access_token) {
+                        throw new Error('Conta do TikTok não conectada.');
+                    }
+
+                    if (account.token_expires_at && new Date(account.token_expires_at) <= new Date() ) {
+                        throw new Error('Token do TikTok expirado. Reconecte a conta.');
+                    }
+
+                    const tiktokPublishId = await publishPostToTikTok({
+                        accessToken: account.access_token,
+                        openId: account.provider_account_id,
+                        content: post.content,
+                        mediaPath: post.media_path,
+                        mediaType: post.media_type
+                    })
+
+                    await db.query(
+                        `UPDATE posts
+                        SET status = 'published',
+                            external_post_id = $1,
+                            updated_at = NOW()
+                        WHERE id = $2`,
+                        [tiktokPublishId, post.id]
+                    )
+
+                    cleanUpMedia(post.media_path);
+                    console.log(`[Scheduler] Post #${post.id} publicado com sucesso (TikTok ID: ${tiktokPublishId}).`);
+
+                    continue;
+                }
+
+                //-----To LINKEDIN-----
+
                 if (!post.linkedin_access_token) {
                     throw new Error('Utilizador sem token de acesso do LinkedIn.');
                 }
@@ -40,7 +91,6 @@ const processScheduledPosts = async () => {
                     post.content,
                     post.media_path,
                     post.media_type,
-                    post.platform
                 );
 
                 await db.query(
@@ -52,12 +102,14 @@ const processScheduledPosts = async () => {
                     [linkedinPostId, post.id]
                 );
 
-                // Remove o ficheiro temporário após publicação bem-sucedida
+                // Remove temporaly file after sucessful post...
+
                 if (post.media_path && fs.existsSync(post.media_path)) {
                     fs.unlinkSync(post.media_path);
                 }
 
                 console.log(`[Scheduler] Post #${post.id} publicado com sucesso (LinkedIn ID: ${linkedinPostId}).`);
+
             } catch (postErr) {
                 console.error(`[Scheduler] Falha ao publicar Post #${post.id}:`, postErr.message);
 
@@ -71,6 +123,7 @@ const processScheduledPosts = async () => {
                 );
             }
         }
+
     } catch (err) {
         console.error('[Scheduler] Erro ao consultar fila de publicações:', err.message);
     }
