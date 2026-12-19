@@ -135,11 +135,16 @@ const redirectToTikTok = (req , res) => {
             userId = req.user.userId;
         }
 
-        const state = jwt.sign({
-            userId: userId
-        }, process.env.JWT_SECRET, {
-            expiresIn: '10m'
-        });
+        const nonce = crypto.randomBytes(16).toString('hex');
+        const state = jwt.sign(
+            {
+                userId: userId,
+                provider: 'tiktok',
+                nonce
+        }, 
+        process.env.JWT_SECRET,
+        { expiresIn: '10m' }
+        );
 
         const scope = encodeURIComponent('user.info.basic,video.upload,video.publish');
 
@@ -168,6 +173,10 @@ const handleTikTokCallback = async (req, res) => {
     try {
         const decodedState = jwt.verify(state, process.env.JWT_SECRET);
         const userId = decodedState.userId;
+
+        if (decodedState.provider !== 'tiktok' || !decodedState.nonce) {
+            return res.status(400).json({ error: 'Invalid OAuth state payload' });
+        }
 
         const tokenParams = new URLSearchParams({
             client_key: process.env.TIKTOK_CLIENT_KEY || TIKTOK_CLIENT_KEY,
