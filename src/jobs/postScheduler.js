@@ -39,7 +39,8 @@ const processScheduledPosts = async () => {
                     post.linkedin_id,
                     post.content,
                     post.media_path,
-                    post.media_type
+                    post.media_type,
+                    post.platform
                 );
 
                 await db.query(
