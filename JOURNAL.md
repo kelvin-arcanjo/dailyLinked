@@ -26,3 +26,21 @@ Durante o desenvolvimento local, o servidor Node.js corre em `http://localhost:3
 * **Solução aplicada:** Utilização de domínio estático gratuito do `ngrok` (`https://exponent-agreed-swear.ngrok-free.dev`) vinculado à porta local `3000`:
   ```bash
   ngrok http --url=exponent-agreed-swear.ngrok-free.dev 3000
+
+
+## 3. Segurança CSRF no OAuth do TikTok, diagnóstico do `POST /posts` e roteamento no `postScheduler.js`
+
+* **Contexto:** Finalização da autenticação dupla (LinkedIn e TikTok), investigação do alerta `"Falha de comunicação com o servidor."` no frontend e preparação do motor de agendamento (`src/jobs/postScheduler.js`) para respeitar a coluna `platform` em vez de enviar tudo para o LinkedIn.
+* **CSRF e validação de `state` no OAuth (`src/controllers/authController.js`):**
+  * CSRF não se limita a formulários HTML: abrange qualquer pedido autenticado/redirecionado iniciado por terceiros sem intenção do utilizador (incluindo callbacks OAuth).
+  * Adicionou-se `nonce` criptográfico (`crypto.randomBytes(16).toString('hex')`) declarado antes do `jwt.sign(...)`, corrigiu-se a estrutura do payload/opções com TTL curto (`10m`) e adicionou-se `const crypto = require('crypto')` no topo do ficheiro.
+  * Em `handleTikTokCallback`, reforçou-se a verificação para exigir `decodedState.provider === 'tiktok'` e `decodedState.nonce` presente (devolvendo `400` caso contrário).
+* **Diagnóstico do `POST /posts` e UX (`src/public/app.js` / `src/server.js`):**
+  * O registo chegou a ser persistido/processado em alguns testes, mas a UI exibiu `"Falha de comunicação com o servidor."` (apontando para falhas pós-submit, parsing de respostas não-JSON/túnel `ngrok` ou erro no recarregamento da fila `loadPosts()`).
+  * Mesmo com o túnel estático `https://exponent-agreed-swear.ngrok-free.dev` ativo na porta `3000`, é necessário confirmar pelo DevTools (`Network` + `Console`) o status/body exato do `POST /posts` e isolar o `catch` do agendamento do `catch` de atualização da lista.
+* **Roteamento multiplataforma no `src/jobs/postScheduler.js`:**
+  * A query anterior omitia `p.platform` e `p.user_id` e ia buscar credenciais apenas à tabela `users` (LinkedIn), fazendo com que os posts saíssem sempre como `LINKEDIN`.
+  * Atualizou-se o `SELECT` para incluir `p.user_id` e `p.platform`, ramificou-se por `platform === 'tiktok'` com `continue` para não cair no bloco do LinkedIn, corrigiu-se o typo `account.access_token`, passou-se `post.content` no payload e adicionou-se `cleanUpMedia`.
+* **Próximos passos (pendentes):**
+  * Criar e importar `src/services/socialAccountService.js` (`getSocialAccount`) e `src/services/tiktokService.js` (`publishPostToTikTok`), e confirmar na BD a coluna `external_post_id` em `posts`.
+  * Endurecer o `state` do TikTok com armazenamento/consumo em cookie `HttpOnly` de curta duração (ou cache/DB) para mitigação de *replay* em produção.
