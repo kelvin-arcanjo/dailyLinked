@@ -102,6 +102,34 @@ async function publishPostToTikTok({ accessToken, openId, content, mediaPath, me
     };
 }
 
+async function fetchTikTokPublishStatus({ accessToken, publishId }) {
+    if (!accessToken) {
+        throw new Error('Access token do TikTok em falta.');
+    }
+    if (!publishId) {
+        throw new Error('publishId do TikTok em falta.');
+    }
+
+    const res = await fetch('https://open.tiktokapis.com/v2/post/publish/status/fetch/', {
+        method: 'POST',
+        headers: {
+            Authorization: `Bearer ${accessToken}`,
+            'Content-Type': 'application/json; charset=UTF-8',
+        },
+        body: JSON.stringify({ publish_id: publishId }),
+    });
+
+    const data = await res.json();
+
+    if (!res.ok || (data.error && data.error.code !== 'ok')) {
+        const msg = data?.error?.message || `HTTP ${res.status}`;
+        const code = data?.error?.code ? ` [${data.error.code}]` : '';
+        throw new Error(`Falha ao consultar status no TikTok${code}: ${msg}`);
+    }
+
+    return data.data || {};
+}
+
 module.exports = {
     publishPostToTikTok
 };
