@@ -154,6 +154,10 @@ p.subtitle {
 }
 
 .platform-option {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
     padding: 10px 14px;
     border-radius: 10px;
     border: 1px solid #cbd5e1;
@@ -165,10 +169,37 @@ p.subtitle {
     transition: all 0.2s ease;
 }
 
+.platform-option[data-platform="linkedin"] {
+    background: #ffffff;
+    color: #0a66c2;
+    border-color: #0a66c2;
+}
+
 .platform-option.active[data-platform="linkedin"] {
-    background: #01264b;
+    background: #0a66c2;
     color: #ffffff;
-    border-color: #01264b;
+    border-color: #0a66c2;
+    box-shadow: 0 0 0 3px rgba(10, 102, 194, 0.22), 0 8px 20px rgba(10, 102, 194, 0.28);
+}
+
+.platform-option[data-platform="linkedin"]:hover {
+    background: rgba(10, 102, 194, 0.08);
+    border-color: #004182;
+    color: #004182;
+    box-shadow: 0 4px 12px rgba(10, 102, 194, 0.18);
+    transform: translateY(-1px);
+}
+
+.platform-option.active[data-platform="linkedin"]:hover {
+    background: #004182;
+    border-color: #004182;
+}
+
+.platform-option.active[data-platform="tiktok"] {
+    background: #000000;
+    color: #ffffff;
+    border-color: #25f4ee;
+    box-shadow: 3px 3px 0 #fe2c55, -2px -2px 0 #25f4ee;
 }
 
 .platform-option[data-platform="tiktok"]:hover {
@@ -177,13 +208,6 @@ p.subtitle {
     border-color: #25f4ee;
     box-shadow: 2px 2px 0 #fe2c55, -2px -2px 0 #25f4ee;
     transform: translateY(-1px);
-}
-
-.platform-option.active[data-platform="tiktok"] {
-    background: #000000;
-    color: #ffffff;
-    border-color: #25f4ee;
-    box-shadow: 3px 3px 0 #fe2c55, -2px -2px 0 #25f4ee;
 }
 
 .header-bar { 
