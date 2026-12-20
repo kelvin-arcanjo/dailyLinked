@@ -131,6 +131,7 @@ async function fetchTikTokPublishStatus({ accessToken, publishId }) {
 }
 
 module.exports = {
-    publishPostToTikTok
+    publishPostToTikTok,
+    fetchTikTokPublishStatus
 };
 
