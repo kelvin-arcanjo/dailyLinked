@@ -2,6 +2,8 @@ const cron = require('node-cron');
 const fs = require('fs');
 const db = require('../config/db');
 const { publishPostToLinkedIn } = require('../services/linkedinService');
+const { getSocialAccount } = require('../services/socialAccountService');
+const { publishPostToTikTok } = require('../services/tiktokService');
 
 const cleanUpMedia = (mediaPath) => {
     if (mediaPath && fs.existsSync(mediaPath)) {
