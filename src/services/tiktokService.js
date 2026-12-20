@@ -1,8 +1,14 @@
 const fs = require('fs');
 const path = require('path');
 
+const TIKTOK_ENDPOINTS = {
+    direct: 'https://open.tiktokapis.com/v2/post/publish/video/init/',
+    inbox: 'https://open.tiktokapis.com/v2/post/publish/inbox/video/init/'
+};
+
 /**
  * Publishes a video to TikTok using the Content Posting API (FILE_UPLOAD).
+ * Supports 'direct' (default) and 'inbox' (drafts) modes via TIKTOK_PUBLISH_MODE.
  * Returns the publish_id as an external identifier.
  */
 async function publishPostToTikTok({ accessToken, openId, content, mediaPath, mediaType }) {
@@ -19,39 +25,51 @@ async function publishPostToTikTok({ accessToken, openId, content, mediaPath, me
         throw new Error(`Ficheiro de vídeo não encontrado em: ${resolvedPath}`);
     }
 
+    const mode = (process.env.TIKTOK_PUBLISH_MODE || 'direct').toLowerCase();
+    const initUrl = TIKTOK_ENDPOINTS[mode];
+    if (!initUrl) {
+        throw new Error(`Modo TIKTOK_PUBLISH_MODE inválido: "${mode}". Use "direct" ou "inbox".`);
+    }
+
     const fileBuffer = fs.readFileSync(resolvedPath);
     const videoSize = fileBuffer.length;
 
+    const payload = {
+        source_info: {
+            source: 'FILE_UPLOAD',
+            video_size: videoSize,
+            chunk_size: videoSize,
+            total_chunk_count: 1,
+        },
+    };
+
+    if (mode === 'direct') {
+        payload.post_info = {
+            title: (content || '').slice(0, 2200),
+            privacy_level: 'SELF_ONLY',
+            disable_duet: false,
+            disable_comment: false,
+            disable_stitch: false,
+        };
+    }
+
     //  Initiate video upload ...
 
-    const initResponse = await fetch('https://open.tiktokapis.com/v2/post/publish/video/init/', {
+    const initResponse = await fetch(initUrl, {
         method: 'POST',
         headers: {
             Authorization: `Bearer ${accessToken}`,
             'Content-Type': 'application/json; charset=UTF-8',
         },
-        body: JSON.stringify({
-            post_info: {
-                title: (content || '').slice(0, 2200),
-                privacy_level: 'SELF_ONLY', // In sandbox/testing environments without auditing, SELF_ONLY prevents rejection.
-                disable_duet: false,
-                disable_comment: false,
-                disable_stitch: false,
-            },
-            source_info: {
-                source: 'FILE_UPLOAD',
-                video_size: videoSize,
-                chunk_size: videoSize,
-                total_chunk_count: 1,
-            },
-        }),
+        body: JSON.stringify(payload)
     });
 
     const initData = await initResponse.json();
 
     if (!initResponse.ok || (initData.error && initData.error.code !== 'ok')) {
         const msg = initData?.error?.message || `HTTP ${initResponse.status}`;
-        throw new Error(`Falha ao inicializar publicação no TikTok: ${msg}`);
+        const code = initData?.error?.code ? ` [${initData.error.code}]` : '';
+        throw new Error(`Falha ao inicializar publicação no TikTok (${mode})${code}: ${msg}`);
     }
 
     const publishId = initData?.data?.publish_id;
@@ -79,7 +97,8 @@ async function publishPostToTikTok({ accessToken, openId, content, mediaPath, me
 
     return {
         externalPostId: publishId,
-        raw: initData.data,
+        publishMode: mode,
+        raw: initData.data
     };
 }
 
