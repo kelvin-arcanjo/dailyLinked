@@ -149,6 +149,7 @@ if (refreshPostsBtn) {
 }
 
 const loadPosts = async () => {
+    const visiblePosts = posts.slice(0, 6);
     const token = getToken();
     if (!token) return;
 
