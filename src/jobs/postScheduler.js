@@ -41,38 +41,41 @@ const processScheduledPosts = async () => {
 
                 //  ------To TikTok-------
 
-                if (platform === 'tiktok') {
+                if (post.platform === 'tiktok') {
                     const account = await getSocialAccount({
-                        userId: post.user_id, provider: 'tiktok'
+                        userId: post.user_id,
+                        provider: 'tiktok'
                     });
 
                     if (!account || !account.access_token) {
                         throw new Error('Conta do TikTok não conectada.');
                     }
-
+                    
                     if (account.token_expires_at && new Date(account.token_expires_at) <= new Date() ) {
                         throw new Error('Token do TikTok expirado. Reconecte a conta.');
                     }
 
-                    const tiktokPublishId = await publishPostToTikTok({
+                    const result = await publishPostToTikTok({
                         accessToken: account.access_token,
                         openId: account.provider_account_id,
                         content: post.content,
                         mediaPath: post.media_path,
-                        mediaType: post.media_type
-                    })
+                        mediaType: post.media_type,
+                    });
 
+                    
                     await db.query(
                         `UPDATE posts
                         SET status = 'published',
                             external_post_id = $1,
+                            error_message = NULL,
                             updated_at = NOW()
                         WHERE id = $2`,
-                        [tiktokPublishId, post.id]
+                        [result.externalPostId, post.id]
                     )
 
                     cleanUpMedia(post.media_path);
-                    console.log(`[Scheduler] Post #${post.id} publicado com sucesso (TikTok ID: ${tiktokPublishId}).`);
+                    console.log(`[Scheduler] Post #${post.id} publicado com sucesso (TikTok ID: ${result.externalPostId}).`);
 
                     continue;
                 }
@@ -98,18 +101,15 @@ const processScheduledPosts = async () => {
                 await db.query(
                     `UPDATE posts
                      SET status = 'published',
-                         linkedin_post_id = $1,
-                         updated_at = NOW()
+                        linkedin_post_id = $1,
+                        error_message = NULL,
+                        updated_at = NOW()
                      WHERE id = $2`,
                     [linkedinPostId, post.id]
                 );
 
-                // Remove temporaly file after sucessful post...
 
-                if (post.media_path && fs.existsSync(post.media_path)) {
-                    fs.unlinkSync(post.media_path);
-                }
-
+               cleanUpMedia(post.media_path);
                 console.log(`[Scheduler] Post #${post.id} publicado com sucesso (LinkedIn ID: ${linkedinPostId}).`);
 
             } catch (postErr) {
