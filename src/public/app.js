@@ -138,6 +138,16 @@ const escapeHtml = (str = '') =>
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
 
+let lastPostsSignature = '';
+const refreshPostsBtn = document.getElementById('refresh-posts-btn');
+
+if (refreshPostsBtn) {
+    refreshPostsBtn.addEventListener('click', () => {
+        lastPostsSignature = '';
+        loadPosts();
+    });
+}
+
 const loadPosts = async () => {
     const token = getToken();
     if (!token) return;
@@ -146,8 +156,13 @@ const loadPosts = async () => {
         const res = await fetch('/posts', {
             headers: { Authorization: `Bearer ${token}` }
         });
+
         const data = await res.json();
         const posts = data.posts || [];
+
+        const signature = posts
+            .map((p) => `${p.id}:${p.status}:${p.error_message || ''}`)
+            .join('|');
 
         if (posts.length === 0) {
             postsListEl.innerHTML = '<p style="color:#666;">Ainda não tens publicações agendadas.</p>';
