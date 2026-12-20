@@ -193,6 +193,7 @@ p.subtitle {
 .platform-option.active[data-platform="linkedin"]:hover {
     background: #004182;
     border-color: #004182;
+    color: white;
 }
 
 .platform-option.active[data-platform="tiktok"] {
