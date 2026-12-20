@@ -2,7 +2,13 @@ const db = require('../config/db');
 
 const createPost = async (req, res) => {
     const userId = req.user.userId;
-    const { content, scheduled_at } = req.body;
+    const { content, scheduled_at, platform } = req.body; 
+
+    const allowedPlatforms = ['linkedin', 'tiktok'];
+    const normalizedPlatform = String(platform || 'linkedin').toLowerCase();
+    const targetPlatform = allowedPlatforms.includes(normalizedPlatform)
+    ? normalizedPlatform
+    : 'linkedin';
 
     if (!content || !scheduled_at) {
         return res.status(400).json({ error: 'Conteúdo e data de agendamento são obrigatórios.' });
@@ -23,14 +29,15 @@ const createPost = async (req, res) => {
 
     try {
         const queryText = `
-            INSERT INTO posts (user_id, content, scheduled_at, status, media_path, media_type)
-            VALUES ($1, $2, $3, 'pending', $4, $5)
-            RETURNING id, content, scheduled_at, status, media_type, created_at
+            INSERT INTO posts (user_id, content, scheduled_at, status, platform, media_path, media_type)
+            VALUES ($1, $2, $3, 'pending', $4, $5, $6)
+            RETURNING id, content, scheduled_at, status, platform, media_type, created_at
         `;
         const { rows } = await db.query(queryText, [
             userId,
             content.trim(),
             scheduledDate.toISOString(),
+            targetPlatform,
             mediaPath,
             mediaType
         ]);
@@ -46,12 +53,23 @@ const createPost = async (req, res) => {
 };
 
 // Lists all posts from the authenticated user...
+
 const getUserPosts = async (req, res) => {
     try {
         const userId = req.user.userId;
 
         const queryText = `
-            SELECT id, content, scheduled_at, status, media_type, linkedin_post_id, error_message, created_at
+            SELECT 
+                id, 
+                content, 
+                scheduled_at, 
+                status,
+                platform, 
+                media_type, 
+                linkedin_post_id,
+                external_post_id, 
+                error_message, 
+                created_at
             FROM posts
             WHERE user_id = $1
             ORDER BY scheduled_at DESC
