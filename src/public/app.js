@@ -149,7 +149,6 @@ if (refreshPostsBtn) {
 }
 
 const loadPosts = async () => {
-    const visiblePosts = posts.slice(0, 6);
     const token = getToken();
     if (!token) return;
 
@@ -171,6 +170,8 @@ const loadPosts = async () => {
             postsListEl.innerHTML = '<p style="color:#64748b; font-size:0.85rem; margin:8px 0;">Ainda não tens publicações agendadas.</p>';
             return;
         }
+
+        const visiblePosts = posts.slice(0, 6);
 
         postsListEl.innerHTML = posts.map((post) => {
             const dateFormatted = new Date(post.scheduled_at).toLocaleString('pt-PT', {
