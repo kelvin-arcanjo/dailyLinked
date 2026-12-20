@@ -16,13 +16,18 @@ CREATE TABLE IF NOT EXISTS posts (
     content TEXT NOT NULL,
     scheduled_at TIMESTAMP NOT NULL,
     status VARCHAR (50) DEFAULT 'pending',
+    platform VARCHAR(20) NOT NULL DEFAULT 'linkedin'
     media_path VARCHAR(500),
     media_type VARCHAR(20),
     linkedin_post_id VARCHAR(255),
+    external_post_id VARCHAR(255),
     error_message TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE INDEX IF NOT EXISTS idx_posts_platform_status_schedule
+    ON posts (platform, status, scheduled_at)
 
 CREATE TABLE IF NOT EXISTS social_accounts (
     id SERIAL PRIMARY KEY,
