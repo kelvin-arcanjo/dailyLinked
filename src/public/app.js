@@ -1,14 +1,14 @@
 const loginView = document.getElementById('login-view');
 const platformInput = document.getElementById('platform');
 const platformButtons = document.querySelectorAll('.platform-option');
-const contentTextarea = document.getElementById('content');
+const contentTextArea = document.getElementById('content');
 const dashboardView = document.getElementById('dashboard-view');
 const userAvatar = document.getElementById('user-avatar');
 const userName = document.getElementById('user-name');
 const userEmail = document.getElementById('user-email');
 const logoutBtn = document.getElementById('logout-btn');
 const scheduleForm = document.getElementById('schedule-form');
-const contentInput = document.getElementById('content');
+const submitBtn = scheduleForm ? scheduleForm.querySelector('button[type="submit"]') : null;
 const mediaInput = document.getElementById('media');
 const previewContainer = document.getElementById('media-preview-container');
 const imagePreview = document.getElementById('image-preview');
@@ -20,21 +20,21 @@ const postsListEl = document.getElementById('posts-list');
 
 if (platformInput && platformButtons.length > 0) {
     platformButtons.forEach((btn) => {
-        btn.addEventListener('click' , () => {
+        btn.addEventListener('click', () => {
             const selected = btn.dataset.platform;
             platformInput.value = selected;
 
             platformButtons.forEach((item) => item.classList.remove('active'));
             btn.classList.add('active');
 
-            if (contentTextarea) {
-                contentTextarea.placeholder =
+            if (contentTextArea) {
+                contentTextArea.placeholder =
                     selected === 'tiktok'
                         ? 'Escreve a legenda do vídeo para o TikTok (#hashtags, resumo técnico)...'
                         : 'Partilha a evolução de um projeto, arquitetura ou aprendizagem técnica...';
             }
-        })
-    })
+        });
+    });
 }
 
 const showFeedback = (message, type = 'success') => {
@@ -45,6 +45,7 @@ const showFeedback = (message, type = 'success') => {
 };
 
 // Preview, image or video...
+
 const clearMediaSelection = () => {
     mediaInput.value = '';
     previewContainer.classList.add('hidden');
@@ -77,7 +78,8 @@ mediaInput.addEventListener('change', () => {
 
 removeMediaBtn.addEventListener('click', clearMediaSelection);
 
-// Captura o token JWT vindo do redirecionamento OAuth (?token=...)
+// Capturing a JWT token from an OAuth redirect (?token=...)
+
 const urlParams = new URLSearchParams(window.location.search);
 const urlToken = urlParams.get('token');
 if (urlToken) {
@@ -128,6 +130,13 @@ const loadProfile = async () => {
         logout();
     }
 };
+
+const escapeHtml = (str = '') =>
+    String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
 
 const loadPosts = async () => {
     const token = getToken();
@@ -181,8 +190,13 @@ const loadPosts = async () => {
 scheduleForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const token = getToken();
-    const content = contentInput.value.trim();
+    const content = (contentTextArea ? contentTextArea.value : '').trim();
     const rawDate = scheduledAtInput.value;
+
+    if (!token) {
+        showFeedback('Sessão expirada. Faz login novamente.', 'error');
+        return;
+    }
 
     if (!content || !rawDate) return;
 
@@ -195,6 +209,8 @@ scheduleForm.addEventListener('submit', async (e) => {
     if (mediaInput.files[0]) {
         formData.append('media', mediaInput.files[0]);
     }
+
+    if (submitBtn) submitBtn.disabled = true;
 
     try {
         const res = await fetch('/posts', {
@@ -213,7 +229,7 @@ scheduleForm.addEventListener('submit', async (e) => {
         }
 
         showFeedback('Publicação agendada com sucesso!', 'success');
-        contentInput.value = '';
+        if (contentTextArea) contentTextArea.value = '';
         scheduledAtInput.value = '';
         clearMediaSelection();
         loadPosts();
@@ -221,7 +237,7 @@ scheduleForm.addEventListener('submit', async (e) => {
         if (platformInput && platformButtons.length > 0) {
         platformInput.value = 'linkedin';
         platformButtons.forEach((item) => {
-        item.classList.toggle('active', item.dataset.platform === 'linkedin');
+            item.classList.toggle('active', item.dataset.platform === 'linkedin');
     });
 
     if (contentTextArea) {
@@ -232,6 +248,9 @@ scheduleForm.addEventListener('submit', async (e) => {
     } catch (err) {
         console.error(err);
         showFeedback('Falha de comunicação com o servidor.', 'error');
+
+    } finally {
+        if (submitBtn) submitBtn.disabled = false;
     }
 });
 
