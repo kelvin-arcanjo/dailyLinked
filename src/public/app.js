@@ -156,49 +156,51 @@ const loadPosts = async () => {
         const res = await fetch('/posts', {
             headers: { Authorization: `Bearer ${token}` }
         });
-
         const data = await res.json();
         const posts = data.posts || [];
 
         const signature = posts
-            .map((p) => `${p.id}:${p.status}:${p.error_message || ''}`)
+            .map((p) => `${p.id}:${p.status}:${p.platform}:${p.media_type || ''}:${p.scheduled_at}`)
             .join('|');
 
+        if (signature === lastPostsSignature) return;
+        lastPostsSignature = signature;
+
         if (posts.length === 0) {
-            postsListEl.innerHTML = '<p style="color:#666;">Ainda não tens publicações agendadas.</p>';
+            postsListEl.innerHTML = '<p style="color:#64748b; font-size:0.85rem; margin:8px 0;">Ainda não tens publicações agendadas.</p>';
             return;
         }
 
-        postsListEl.innerHTML = posts.map(post => {
-            const dateFormatted = new Date(post.scheduled_at).toLocaleString('pt-PT');
-            const badgeClass = `badge-${post.status}`;
-            const platformName = (post.platform || 'linkedin').toUpperCase();
-            const platformBadge = `<span class="badge" style="background:${post.platform === 'tiktok' ? '#000000' : '#01264b'}; color:#ffffff; margin-right:6px;">${platformName}</span>`;
-            const mediaBadge = post.media_type
-                ? `<span class="badge" style="background:#e8f3ff; color:#0a66c2; margin-left:6px;">${post.media_type === 'video' ? 'VÍDEO' : 'IMAGEM'}</span>`
+        postsListEl.innerHTML = posts.map((post) => {
+            const dateFormatted = new Date(post.scheduled_at).toLocaleString('pt-PT', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            const status = escapeHtml(post.status || 'pending');
+            const platform = (post.platform || 'linkedin').toLowerCase();
+            const platformBadge = `<span class="badge" style="background:${platform === 'tiktok' ? '#000000' : '#01264b'}; color:#ffffff;">${escapeHtml(platform.toUpperCase())}</span>`;
+            const videoBadge = platform === 'tiktok' && post.media_type === 'video'
+                ? `<span class="badge" style="background:#e8f3ff; color:#0a66c2;">VÍDEO</span>`
                 : '';
-            const errorHtml = post.error_message
-                ? `<div style="color:#721c24; font-size:0.8rem; margin-top:4px;">Erro: ${post.error_message}</div>`
-                : '';
+            const tooltip = post.error_message ? ` title="${escapeHtml(post.error_message)}"` : '';
 
             return `
-                <div class="post-item">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                        <div>
-                            <span class="badge ${badgeClass}">${post.status}</span>
-                            ${platformBadge}
-                            ${mediaBadge}
-                        </div>
-                        <span class="meta">Agendado para: ${dateFormatted}</span>
+                <div class="post-node-item is-${status}"${tooltip}>
+                    <div class="post-node-left">
+                        <span class="badge badge-${status}">${status}</span>
+                        ${platformBadge}
+                        ${videoBadge}
                     </div>
-                    <div style="white-space:pre-wrap; font-size:0.95rem;">${post.content}</div>
-                    ${errorHtml}
+                    <span class="post-node-date">${escapeHtml(dateFormatted)}</span>
                 </div>
             `;
         }).join('');
     } catch (err) {
         console.error('Erro ao carregar posts:', err);
-        postsListEl.innerHTML = '<p style="color:#721c24;">Erro ao carregar fila de publicações.</p>';
+        postsListEl.innerHTML = '<p style="color:#721c24; font-size:0.85rem;">Erro ao carregar fila de publicações.</p>';
     }
 };
 
