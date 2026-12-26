@@ -126,6 +126,7 @@ const processScheduledPosts = async () => {
                         [result.externalPostId, post.id]
                     )
 
+                    pollingAttempts.set(post.id, 0);
                     cleanUpMedia(post.media_path);
                     console.log(`[Scheduler] Post #${post.id} publicado com sucesso (TikTok ID: ${result.externalPostId}).`);
 
@@ -161,7 +162,7 @@ const processScheduledPosts = async () => {
                 );
 
 
-               cleanUpMedia(post.media_path);
+                cleanUpMedia(post.media_path);
                 console.log(`[Scheduler] Post #${post.id} publicado com sucesso (LinkedIn ID: ${linkedinPostId}).`);
 
             } catch (postErr) {
@@ -183,13 +184,22 @@ const processScheduledPosts = async () => {
     }
 };
 
+const runSchedulerTick = async () => {
+    if (isSchedulerRunning ) return;
+    isSchedulerRunning = true;
+    try {
+        await processScheduledPosts();
+        await pollTikTokProcessingPosts(db);
+
+    } finally {
+        isSchedulerRunning = false;
+    }
+}
+
 const startScheduler = () => {
     console.log('[Scheduler] Motor de agendamento iniciado (verificação a cada 30s).');
-    processScheduledPosts();
-    cron.schedule('*/30 * * * * *', async () => {
-        await processScheduledPosts();
-        await pollTikTokProcessingPosts(pool);
-    });
+    runSchedulerTick();
+    cron.schedule('*/30 * * * * *', runSchedulerTick);
 };
 
 module.exports = { startScheduler };
