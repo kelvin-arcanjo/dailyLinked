@@ -5,8 +5,8 @@ const { publishPostToLinkedIn } = require('../services/linkedinService');
 const { getSocialAccount } = require('../services/socialAccountService');
 const { publishPostToTikTok, fetchTikTokPublishStatus } = require('./tiktokService');
 
-const pollingAttempts = new Map(); // postId -> tentativas
-const MAX_POLL_ATTEMPTS = 10;      // 10 * 30s = até ~5 minutos
+const pollingAttempts = new Map(); // postId -> tentatives
+const MAX_POLL_ATTEMPTS = 10;      // 10 * 30s = until ~5 minutes
 
 async function pollTikTokProcessingPosts(pool) {
     const { rows: candidates } = await pool.query(`
