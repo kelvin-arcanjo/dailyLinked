@@ -18,7 +18,7 @@ O **dailyLinked** foi arquitetado para oferecer controlo total sobre a fila edit
 
 ## Arquitetura e Fluxo de Dados
 
-> **DailyLinked** agenda publicações no LinkedIn: o utilizador autentica-se, cria o post e um worker assíncrono trata do resto.
+> **DailyLinked** agenda publicações no LinkedIn & TikTok: o utilizador autentica-se, cria o post e um worker assíncrono trata do resto.
 
 ```mermaid
 flowchart LR
