@@ -186,7 +186,10 @@ const processScheduledPosts = async () => {
 const startScheduler = () => {
     console.log('[Scheduler] Motor de agendamento iniciado (verificação a cada 30s).');
     processScheduledPosts();
-    cron.schedule('*/30 * * * * *', processScheduledPosts);
+    cron.schedule('*/30 * * * * *', async () => {
+        await processScheduledPosts();
+        await pollTikTokProcessingPosts(pool);
+    });
 };
 
 module.exports = { startScheduler };
