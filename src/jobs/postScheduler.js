@@ -5,6 +5,58 @@ const { publishPostToLinkedIn } = require('../services/linkedinService');
 const { getSocialAccount } = require('../services/socialAccountService');
 const { publishPostToTikTok, fetchTikTokPublishStatus } = require('./tiktokService');
 
+const pollingAttempts = new Map(); // postId -> tentativas
+const MAX_POLL_ATTEMPTS = 10;      // 10 * 30s = até ~5 minutos
+
+async function pollTikTokProcessingPosts(pool) {
+    const { rows: candidates } = await pool.query(`
+        SELECT p.id, p.user_id, p.external_post_id, sa.access_token
+        FROM posts p
+        JOIN social_accounts sa
+          ON sa.user_id = p.user_id AND sa.provider = 'tiktok'
+        WHERE p.platform = 'tiktok'
+          AND p.status = 'published'
+          AND p.external_post_id IS NOT NULL
+          AND p.scheduled_at >= NOW() - INTERVAL '15 minutes'
+        ORDER BY p.scheduled_at DESC
+        LIMIT 10
+    `);
+
+    for (const post of candidates) {
+        const attempts = pollingAttempts.get(post.id) || 0;
+        if (attempts >= MAX_POLL_ATTEMPTS) continue;
+
+        try {
+            const statusData = await fetchTikTokPublishStatus({
+                accessToken: post.access_token,
+                publishId: post.external_post_id,
+            });
+
+            const tiktokStatus = statusData.status;
+
+            if (tiktokStatus === 'PUBLISH_COMPLETE') {
+                pollingAttempts.set(post.id, MAX_POLL_ATTEMPTS); // concluído, não volta a consultar
+                console.log(`[Scheduler] Post #${post.id} confirmado no TikTok (PUBLISH_COMPLETE).`);
+            } else if (tiktokStatus === 'FAILED') {
+                const reason = statusData.fail_reason || 'Falha reportada pelo TikTok durante o processamento.';
+                await pool.query(
+                    `UPDATE posts SET status = 'failed', error_message = $1 WHERE id = $2`,
+                    [reason, post.id]
+                );
+                pollingAttempts.delete(post.id);
+                console.error(`[Scheduler] Post #${post.id} falhou no TikTok: ${reason}`);
+            } else {
+                // PROCESSING_UPLOAD, PROCESSING_DOWNLOAD, SEND_TO_USER_INBOX...
+                pollingAttempts.set(post.id, attempts + 1);
+                console.log(`[Scheduler] Post #${post.id} ainda em processamento (${tiktokStatus}) — tentativa ${attempts + 1}/${MAX_POLL_ATTEMPTS}.`);
+            }
+        } catch (err) {
+            pollingAttempts.set(post.id, attempts + 1);
+            console.warn(`[Scheduler] Erro ao consultar status do post #${post.id}:`, err.message);
+        }
+    }
+}
+
 const cleanUpMedia = (mediaPath) => {
     if (mediaPath && fs.existsSync(mediaPath)) {
         fs.unlinkSync(mediaPath);
