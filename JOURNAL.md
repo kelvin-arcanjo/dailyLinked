@@ -44,3 +44,12 @@ Durante o desenvolvimento local, o servidor Node.js corre em `http://localhost:3
 * **Próximos passos (pendentes):**
   * Criar e importar `src/services/socialAccountService.js` (`getSocialAccount`) e `src/services/tiktokService.js` (`publishPostToTikTok`), e confirmar na BD a coluna `external_post_id` em `posts`.
   * Endurecer o `state` do TikTok com armazenamento/consumo em cookie `HttpOnly` de curta duração (ou cache/DB) para mitigação de *replay* em produção.
+
+  ### 2026-12-27 — TikTok publish status polling & scheduler guard
+- **Scheduler (`src/services/postScheduler.js`):**
+  - Added `pollTikTokProcessingPosts` using `fetchTikTokPublishStatus` (`/v2/post/publish/status/fetch/`) to track asynchronous processing (`PUBLISH_COMPLETE`, `FAILED` with `fail_reason`, and intermediate states up to `MAX_POLL_ATTEMPTS`).
+  - Fixed `ReferenceError` caused by passing an undefined `pool` reference in `startScheduler()`, switching the scheduler tick to `db`.
+  - Added an `isSchedulerRunning` lock in `runSchedulerTick()` to prevent overlapping `node-cron` executions.
+- **Service (`src/services/tiktokService.js`):**
+  - Exported and wired `fetchTikTokPublishStatus` for post-upload status verification.
+- **Next:** Automatic TikTok `refresh_token` handling, LinkedIn OAuth `state` standardization, and optional DB persistence for poll attempts before final history cleanup.
