@@ -3,9 +3,7 @@ const fs = require('fs');
 const db = require('../config/db');
 const { publishPostToLinkedIn } = require('../services/linkedinService');
 const { getSocialAccount } = require('../services/socialAccountService');
-const { publishPostToTikTok, fetchTikTokPublishStatus, refreshTikTokAccessToken } = require('./tiktokService');
-
-
+const { publishPostToTikTok, fetchTikTokPublishStatus, refreshTikTokAccessToken } = require('../services/tiktokService');
 
 const pollingAttempts = new Map(); // postId -> tentatives
 const MAX_POLL_ATTEMPTS = 10;      // 10 * 30s = until ~5 minutes
