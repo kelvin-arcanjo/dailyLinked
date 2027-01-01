@@ -3,10 +3,42 @@ const fs = require('fs');
 const db = require('../config/db');
 const { publishPostToLinkedIn } = require('../services/linkedinService');
 const { getSocialAccount } = require('../services/socialAccountService');
-const { publishPostToTikTok, fetchTikTokPublishStatus } = require('./tiktokService');
+const { publishPostToTikTok, fetchTikTokPublishStatus, refreshTikTokAccessToken } = require('./tiktokService');
+
+
 
 const pollingAttempts = new Map(); // postId -> tentatives
 const MAX_POLL_ATTEMPTS = 10;      // 10 * 30s = until ~5 minutes
+
+async function getValidTikTokAccessToken(account) {
+    const expiresAt = account.token_expires_at
+        ? new Date(account.token_expires_at).getTime()
+        : 0;
+    const fiveMinutesFromNow = Date.now() + 5 * 60 * 1000;
+
+    if (expiresAt > fiveMinutesFromNow) {
+        return account.access_token;
+    }
+
+    if (!account.refresh_token) {
+        throw new Error('Token do TikTok expirado e sem refresh_token. Reconecte a conta.');
+    }
+
+    const refreshed = await refreshTikTokAccessToken(account.refresh_token);
+    const newExpiresAt = new Date(Date.now() + refreshed.expiresIn * 1000);
+
+    await db.query(
+        `UPDATE social_accounts
+         SET access_token = $1,
+             refresh_token = $2,
+             token_expires_at = $3,
+             updated_at = NOW()
+         WHERE user_id = $4 AND provider = 'tiktok'`,
+        [refreshed.accessToken, refreshed.refreshToken, newExpiresAt, account.user_id]
+    );
+
+    return refreshed.accessToken;
+}
 
 async function pollTikTokProcessingPosts(pool) {
     const { rows: candidates } = await pool.query(`
@@ -35,8 +67,10 @@ async function pollTikTokProcessingPosts(pool) {
             const tiktokStatus = statusData.status;
 
             if (tiktokStatus === 'PUBLISH_COMPLETE') {
-                pollingAttempts.set(post.id, MAX_POLL_ATTEMPTS); // concluído, não volta a consultar
+                pollingAttempts.set(post.id, MAX_POLL_ATTEMPTS);
+
                 console.log(`[Scheduler] Post #${post.id} confirmado no TikTok (PUBLISH_COMPLETE).`);
+
             } else if (tiktokStatus === 'FAILED') {
                 const reason = statusData.fail_reason || 'Falha reportada pelo TikTok durante o processamento.';
                 await pool.query(
@@ -46,7 +80,9 @@ async function pollTikTokProcessingPosts(pool) {
                 pollingAttempts.delete(post.id);
                 console.error(`[Scheduler] Post #${post.id} falhou no TikTok: ${reason}`);
             } else {
+
                 // PROCESSING_UPLOAD, PROCESSING_DOWNLOAD, SEND_TO_USER_INBOX...
+
                 pollingAttempts.set(post.id, attempts + 1);
                 console.log(`[Scheduler] Post #${post.id} ainda em processamento (${tiktokStatus}) — tentativa ${attempts + 1}/${MAX_POLL_ATTEMPTS}.`);
             }
@@ -103,12 +139,10 @@ const processScheduledPosts = async () => {
                         throw new Error('Conta do TikTok não conectada.');
                     }
                     
-                    if (account.token_expires_at && new Date(account.token_expires_at) <= new Date() ) {
-                        throw new Error('Token do TikTok expirado. Reconecte a conta.');
-                    }
+                    const validAccessToken = await getValidTikTokAccessToken(account);
 
                     const result = await publishPostToTikTok({
-                        accessToken: account.access_token,
+                        accessToken: validAccessToken,
                         openId: account.provider_account_id,
                         content: post.content,
                         mediaPath: post.media_path,
