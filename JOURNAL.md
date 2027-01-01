@@ -53,3 +53,4 @@ Durante o desenvolvimento local, o servidor Node.js corre em `http://localhost:3
 - **Service (`src/services/tiktokService.js`):**
   - Exported and wired `fetchTikTokPublishStatus` for post-upload status verification.
 - **Next:** Automatic TikTok `refresh_token` handling, LinkedIn OAuth `state` standardization, and optional DB persistence for poll attempts before final history cleanup.
+
