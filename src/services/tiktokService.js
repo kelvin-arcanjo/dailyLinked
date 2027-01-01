@@ -130,8 +130,44 @@ async function fetchTikTokPublishStatus({ accessToken, publishId }) {
     return data.data || {};
 }
 
+async function refreshTikTokAccessToken(refreshToken) {
+    if (!refreshToken) {
+        throw new Error('Refresh token do TikTok em falta.');
+    }
+
+    const params = new URLSearchParams({
+        client_key: process.env.TIKTOK_CLIENT_KEY,
+        client_secret: process.env.TIKTOK_CLIENT_SECRET,
+        grant_type: 'refresh_token',
+        refresh_token: refreshToken
+    })
+
+    const res = await fetch('https://open.tiktokapis.com/v2/oauth/token/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: params.toString(),
+    });
+
+    const data = await res.json();
+
+    if (!res.ok || data.error) {
+        const msg = data.error_description || data.error || `HTTP ${res.status}`;
+        throw new Error(`Falha ao atualizar token do TikTok: ${msg}`);
+    }
+
+    return {
+        accessToken: data.access_token,
+        refreshToken: data.refresh_token || refreshToken,
+        expiresIn: data.expires_in,
+        refreshExpiresIn: data.refresh_expires_in
+    }
+}
+
 module.exports = {
     publishPostToTikTok,
-    fetchTikTokPublishStatus
+    fetchTikTokPublishStatus,
+    refreshTikTokAccessToken
 };
 
