@@ -17,8 +17,16 @@ const TIKTOK_REDIRECT_URI = process.env.TIKTOK_REDIRECT_URI;
 
 const redirectToLinkedIn = (req, res) => {
     // Standard OAuth 2.0 scopes for OpenID Connect profile & email access...
+
     const scope = encodeURIComponent('openid profile email w_member_social');
-    const state = 'random_state_string'; // Security state to prevent CSRF attacks...
+    const state = jwt.sign(
+        {
+            provider: 'linkedin',
+            nonce: crypto.randomBytes(16).toString('hex')
+        },
+        stateSecret,
+        { expiresIn: '10m' }
+    );
 
     const linkedinAuthUrl = `https://www.linkedin.com/oauth/v2/authorization?response_type=code&client_id=${CLIENT_ID}&redirect_uri=${encodeURIComponent(REDIRECT_URI)}&state=${state}&scope=${scope}`;
 
@@ -28,7 +36,7 @@ const redirectToLinkedIn = (req, res) => {
 // Handles the callback from LinkedIn after user authorization...
 
 const handleLinkedInCallback = async (req, res) => {
-    const { code, error } = req.query;
+    const { code, error, state } = req.query;
     
     if (error) {
         return res.status(400).json({ error: 'Authorization failed or denied by user' });
@@ -37,9 +45,28 @@ const handleLinkedInCallback = async (req, res) => {
     if (!code) {
         return res.status(400).json({ error: 'Authorization code not provided' });
     }
+
+    if (!state) {
+        return res.status(400).json({ error: 'State parameter not provided' });
+    }
     
+    const stateSecret = process.env.JWT_SECRET;
+
+    try {
+        const decoded = jwt.verify(state, stateSecret);
+
+        if (decoded.provider !== 'linkedin') {
+            return res.status(400).json({ error: 'Invalid OAuth state payload' });
+        }
+
+    } catch (error) {
+        return res.status(400).json({ error: 'Invalid or expired OAuth state' });
+    }
+    
+
     try {
        // URL-encoded payload for the access token request...
+
        const tokenParams = new URLSearchParams({
             grant_type: 'authorization_code', code,
             client_id: CLIENT_ID,
@@ -48,6 +75,7 @@ const handleLinkedInCallback = async (req, res) => {
         });
 
         // Server-to-Server to exchange autorization code for access token...
+
         const tokenResponse = await axios.post(
             'https://www.linkedin.com/oauth/v2/accessToken',
             tokenParams.toString(),
@@ -65,6 +93,7 @@ const handleLinkedInCallback = async (req, res) => {
             : null; 
 
         // Fetch user profile data from Linkedin OpenID endopoint using Bearer Token...
+
         const profileResponse = await axios.get('https://api.linkedin.com/v2/userinfo' , {
             headers: {
                 Authorization: `Bearer ${accessToken}`
@@ -74,6 +103,7 @@ const handleLinkedInCallback = async (req, res) => {
         const { sub: linkedinId, name, email, picture } = profileResponse.data
 
         // Upsert user data into PostgreSQL database...
+
         const queryText = `
             INSERT INTO users (
                 linkedin_id, 
