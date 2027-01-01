@@ -54,3 +54,7 @@ Durante o desenvolvimento local, o servidor Node.js corre em `http://localhost:3
   - Exported and wired `fetchTikTokPublishStatus` for post-upload status verification.
 - **Next:** Automatic TikTok `refresh_token` handling, LinkedIn OAuth `state` standardization, and optional DB persistence for poll attempts before final history cleanup.
 
+### 2027-01-01 — Fase 3 encerrada (E2E 360 validado)
+- **Scheduler & OAuth:** renovação automática de token do TikTok antes da janela de expiração, guarda `isSchedulerRunning` em `try/finally` e validação de `state` assinado no callback do LinkedIn.
+- **Teste E2E 360:** agendamento, execução e publicação confirmados tanto no TikTok quanto no LinkedIn via túnel `ngrok` local.
+- **Decisão:** `pollingAttempts` mantido em `Map` em memória nesta fase; persistência em SQL fica adiada para avaliação futura.
