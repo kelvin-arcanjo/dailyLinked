@@ -7,6 +7,7 @@ const { publishPostToTikTok, fetchTikTokPublishStatus, refreshTikTokAccessToken 
 
 const pollingAttempts = new Map(); // postId -> tentatives
 const MAX_POLL_ATTEMPTS = 10;      // 10 * 30s = until ~5 minutes
+let isSchedulerRunning = false;
 
 async function getValidTikTokAccessToken(account) {
     const expiresAt = account.token_expires_at
