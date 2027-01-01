@@ -15,6 +15,12 @@ const TIKTOK_CLIENT_KEY = process.env.TIKTOK_CLIENT_KEY;
 const TIKTOK_CLIENT_SECRET = process.env.TIKTOK_CLIENT_SECRET;
 const TIKTOK_REDIRECT_URI = process.env.TIKTOK_REDIRECT_URI;
 
+
+const stateSecret =
+  process.env.OAUTH_STATE_SECRET ||
+  process.env.JWT_SECRET ||
+  'dev-only-state-secret';
+
 const redirectToLinkedIn = (req, res) => {
     // Standard OAuth 2.0 scopes for OpenID Connect profile & email access...
 
@@ -50,8 +56,6 @@ const handleLinkedInCallback = async (req, res) => {
         return res.status(400).json({ error: 'State parameter not provided' });
     }
     
-    const stateSecret = process.env.JWT_SECRET;
-
     try {
         const decoded = jwt.verify(state, stateSecret);
 
