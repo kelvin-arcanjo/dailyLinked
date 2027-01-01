@@ -173,7 +173,7 @@ const loadPosts = async () => {
 
         const visiblePosts = posts.slice(0, 6);
 
-        postsListEl.innerHTML = posts.map((post) => {
+        postsListEl.innerHTML = visiblePosts.map((post) => {
             const dateFormatted = new Date(post.scheduled_at).toLocaleString('pt-PT', {
                 day: '2-digit',
                 month: '2-digit',
@@ -229,7 +229,12 @@ scheduleForm.addEventListener('submit', async (e) => {
         formData.append('media', mediaInput.files[0]);
     }
 
-    if (submitBtn) submitBtn.disabled = true;
+    const originalHtml = submitBtn ? submitBtn.innerHTML : '';
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.classList.add('btn-loading');
+        submitBtn.innerHTML = '<span class="loader-dots" aria-label="A processar"><span></span><span></span><span></span></span>';
+    }
 
     try {
         const res = await fetch('/posts', {
@@ -251,6 +256,7 @@ scheduleForm.addEventListener('submit', async (e) => {
         if (contentTextArea) contentTextArea.value = '';
         scheduledAtInput.value = '';
         clearMediaSelection();
+        lastPostsSignature = '';
         loadPosts();
 
         if (platformInput && platformButtons.length > 0) {
@@ -269,7 +275,11 @@ scheduleForm.addEventListener('submit', async (e) => {
         showFeedback('Falha de comunicação com o servidor.', 'error');
 
     } finally {
-        if (submitBtn) submitBtn.disabled = false;
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('btn-loading');
+            submitBtn.innerHTML = originalHtml;
+        }
     }
 });
 
