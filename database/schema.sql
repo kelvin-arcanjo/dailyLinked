@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS posts (
     content TEXT NOT NULL,
     scheduled_at TIMESTAMP NOT NULL,
     status VARCHAR (50) DEFAULT 'pending',
-    platform VARCHAR(20) NOT NULL DEFAULT 'linkedin'
+    platform VARCHAR(20) NOT NULL DEFAULT 'linkedin',
     media_path VARCHAR(500),
     media_type VARCHAR(20),
     linkedin_post_id VARCHAR(255),
