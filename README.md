@@ -127,73 +127,9 @@ sequenceDiagram
 |  Integração | LinkedIn API v2 | Upload e publicação |
 
 
-## Mapa de Produção (v1 — Render)
+### Mapa de Produção (v1 — Render)
 
-flowchart LR
-    subgraph FE["Frontend · src/public"]
-        WEB["Cliente Web<br/>HTML · CSS · JS<br/>dailylinked.onrender.com"]
-    end
-
-    subgraph BE["Render · dailyLinked (porta 10000)"]
-        AUTH["Auth & Profile<br/>/auth/linkedin · /auth/tiktok<br/>JWT (verifyToken)"]
-        API["POST / GET /posts<br/>Multer (50 MB)"]
-        HEALTH["GET /health<br/>status · uptime"]
-        SCHED["Scheduler<br/>Loop · 30s"]
-    end
-
-    subgraph DATA["PostgreSQL · dailylinked_db"]
-        USERS[("users<br/>perfil · token LI")]
-        SOCIAL[("social_accounts<br/>tokens · UNIQUE")]
-        POSTS[("posts<br/>fila · idx_status")]
-        FILES[/"uploads/"/]
-    end
-
-    subgraph LI["LinkedIn Developers"]
-        LIOAUTH["OAuth 2.0<br/>OpenID + w_member_social"]
-        LIAPI["API v2<br/>assets · ugcPosts"]
-    end
-
-    subgraph TT["TikTok for Developers"]
-        TTOAUTH["Login Kit v2<br/>/auth/tiktok/callback"]
-        TTAPI["Content Posting API<br/>video.upload · publish"]
-    end
-
-    WEB -->|"① Login"| LIOAUTH
-    WEB -->|"① Login"| TTOAUTH
-    LIOAUTH -->|"code"| AUTH
-    TTOAUTH -->|"code"| AUTH
-    AUTH --> USERS
-    AUTH --> SOCIAL
-    AUTH -->|"② JWT (/?token=)"| WEB
-    WEB -->|"③ Bearer JWT + FormData"| API
-    API -->|"status: pending"| POSTS
-    API -->|"média"| FILES
-    POSTS -->|"④ pendentes"| SCHED
-    FILES --> SCHED
-    SCHED -->|"⑤ upload + publish"| LIAPI
-    SCHED -->|"⑤ upload + publish"| TTAPI
-    SCHED -->|"⑥ published"| POSTS
-    SCHED -.->|"remove ficheiro"| FILES
-    WEB -.->|"monitor"| HEALTH
-
-    classDef front fill:#E0F2FE,stroke:#0284C7,stroke-width:2px,color:#0C4A6E
-    classDef back fill:#DCFCE7,stroke:#16A34A,stroke-width:2px,color:#14532D
-    classDef data fill:#FEF3C7,stroke:#D97706,stroke-width:2px,color:#78350F
-    classDef linkedin fill:#0A66C2,stroke:#004182,stroke-width:2px,color:#FFFFFF
-    classDef tiktok fill:#111827,stroke:#EC4899,stroke-width:2px,color:#FFFFFF
-
-    class WEB front
-    class AUTH,API,HEALTH,SCHED back
-    class USERS,SOCIAL,POSTS,FILES data
-    class LIOAUTH,LIAPI linkedin
-    class TTOAUTH,TTAPI tiktok
-
-    style FE fill:transparent,stroke:#0284C7,stroke-dasharray:5 5
-    style BE fill:transparent,stroke:#16A34A,stroke-dasharray:5 5
-    style DATA fill:transparent,stroke:#D97706,stroke-dasharray:5 5
-    style LI fill:transparent,stroke:#0A66C2,stroke-dasharray:5 5
-    style TT fill:transparent,stroke:#EC4899,stroke-dasharray:5 5
-
+![Mapa de Produção dailyLinked v1](docs/architecture-v1-render.svg)
 
 
 ## Estrutura dailyLinked

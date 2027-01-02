@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="620" viewBox="0 0 1440 620" role="img" aria-label="Mapa de Produção dailyLinked v1 no Render">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94A3B8" />
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4ADE80" />
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#FBBF24" />
+    </marker>
+    <style>
+      .title { font: 700 20px system-ui, -apple-system, sans-serif; fill: #F8FAFC; }
+      .sub   { font: 600 13px system-ui, -apple-system, sans-serif; fill: #CBD5E1; }
+      .hdr   { font: 700 14px system-ui, -apple-system, sans-serif; fill: #0F172A; }
+      .txt   { font: 500 12px system-ui, -apple-system, sans-serif; fill: #1E293B; }
+      .lbl   { font: 600 11px system-ui, -apple-system, sans-serif; fill: #E2E8F0; }
+      .wtxt  { font: 700 13px system-ui, -apple-system, sans-serif; fill: #FFFFFF; }
+      .wsub  { font: 500 11px system-ui, -apple-system, sans-serif; fill: #E2E8F0; }
+    </style>
+  </defs>
+
+  
+  <rect width="1440" height="620" rx="16" fill="#0B1220" />
+  <text x="32" y="40" class="title">dailyLinked v1 — Mapa de Produção (Render Cloud)</text>
+  <text x="32" y="62" class="sub">https://dailylinked.onrender.com · Porta 10000 · PostgreSQL dailylinked_db · OAuth LinkedIn &amp; TikTok</text>
+
+  
+  <rect x="32" y="96" width="230" height="480" rx="12" fill="none" stroke="#0284C7" stroke-width="2" stroke-dasharray="7 6" />
+  <text x="48" y="122" class="lbl" fill="#7DD3FC">FRONTEND · src/public</text>
+  <rect x="52" y="150" width="190" height="100" rx="10" fill="#E0F2FE" stroke="#0284C7" stroke-width="2" />
+  <text x="147" y="185" text-anchor="middle" class="hdr">Cliente Web</text>
+  <text x="147" y="206" text-anchor="middle" class="txt">HTML · CSS · JS</text>
+  <text x="147" y="226" text-anchor="middle" class="txt">/?token=&lt;JWT&gt;</text>
+
+  
+  <rect x="296" y="96" width="760" height="480" rx="12" fill="#0F172A" stroke="#6366F1" stroke-width="2.5" stroke-dasharray="9 5" />
+  <text x="316" y="122" class="lbl" fill="#A5B4FC">RENDER CLOUD · Plano Free</text>
+
+  
+  <rect x="320" y="142" width="340" height="412" rx="10" fill="none" stroke="#16A34A" stroke-width="2" stroke-dasharray="6 5" />
+  <text x="336" y="166" class="lbl" fill="#86EFAC">Web Service · dailyLinked (10000)</text>
+
+  <rect x="342" y="188" width="296" height="84" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="2" />
+  <text x="490" y="214" text-anchor="middle" class="hdr">Auth &amp; Profile</text>
+  <text x="490" y="235" text-anchor="middle" class="txt">/auth/linkedin · /auth/tiktok</text>
+  <text x="490" y="255" text-anchor="middle" class="txt">JWT (verifyToken) · state</text>
+
+  <rect x="342" y="294" width="296" height="78" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="2" />
+  <text x="490" y="320" text-anchor="middle" class="hdr">Agendamento &amp; Upload</text>
+  <text x="490" y="341" text-anchor="middle" class="txt">POST / GET /posts · Multer (50 MB)</text>
+
+  <rect x="342" y="394" width="296" height="66" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="2" />
+  <text x="490" y="420" text-anchor="middle" class="hdr">Scheduler (30s)</text>
+  <text x="490" y="440" text-anchor="middle" class="txt">src/jobs/postScheduler.js</text>
+
+  <rect x="342" y="480" width="296" height="56" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="2" />
+  <text x="490" y="505" text-anchor="middle" class="hdr">GET /health</text>
+  <text x="490" y="523" text-anchor="middle" class="txt">status · uptime · timestamp</text>
+
+  
+  <rect x="692" y="142" width="340" height="412" rx="10" fill="none" stroke="#D97706" stroke-width="2" stroke-dasharray="6 5" />
+  <text x="708" y="166" class="lbl" fill="#FCD34D">PostgreSQL · dailylinked_db</text>
+
+  <rect x="714" y="188" width="296" height="74" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="2" />
+  <text x="862" y="214" text-anchor="middle" class="hdr">users</text>
+  <text x="862" y="236" text-anchor="middle" class="txt">PK id · linkedin_id · email · token</text>
+
+  <rect x="714" y="284" width="296" height="86" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="2" />
+  <text x="862" y="310" text-anchor="middle" class="hdr">social_accounts</text>
+  <text x="862" y="331" text-anchor="middle" class="txt">FK user_id · provider · tokens</text>
+  <text x="862" y="351" text-anchor="middle" class="txt">UNIQUE(user, provider, account)</text>
+
+  <rect x="714" y="392" width="296" height="82" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="2" />
+  <text x="862" y="418" text-anchor="middle" class="hdr">posts</text>
+  <text x="862" y="439" text-anchor="middle" class="txt">FK user_id · platform · status</text>
+  <text x="862" y="459" text-anchor="middle" class="txt">IDX idx_posts_platform_status_sched</text>
+
+  <rect x="714" y="492" width="296" height="44" rx="8" fill="#FDE68A" stroke="#B45309" stroke-width="1.5" />
+  <text x="862" y="519" text-anchor="middle" class="hdr">uploads/ (disco temporário)</text>
+
+  
+  <rect x="1092" y="142" width="316" height="190" rx="12" fill="#0A66C2" stroke="#60A5FA" stroke-width="2" />
+  <text x="1250" y="178" text-anchor="middle" class="wtxt">LinkedIn Developers</text>
+  <text x="1250" y="204" text-anchor="middle" class="wsub">OAuth 2.0 · OpenID · w_member_social</text>
+  <text x="1250" y="228" text-anchor="middle" class="wsub">Callback: /auth/linkedin/callback</text>
+  <text x="1250" y="256" text-anchor="middle" class="wsub">API v2: assets &amp; ugcPosts</text>
+
+  <rect x="1092" y="364" width="316" height="190" rx="12" fill="#111827" stroke="#EC4899" stroke-width="2" />
+  <text x="1250" y="400" text-anchor="middle" class="wtxt">TikTok for Developers</text>
+  <text x="1250" y="426" text-anchor="middle" class="wsub">Login Kit v2 · Content Posting</text>
+  <text x="1250" y="450" text-anchor="middle" class="wsub">Callback: /auth/tiktok/callback</text>
+  <text x="1250" y="478" text-anchor="middle" class="wsub">ngrok removido na validação v1</text>
+
+  
+  <line x1="242" y1="200" x2="342" y2="225" stroke="#38BDF8" stroke-width="2.2" marker-end="url(#arrow-blue)" />
+  <line x1="242" y1="230" x2="342" y2="333" stroke="#4ADE80" stroke-width="2.2" marker-end="url(#arrow-green)" />
+  <line x1="638" y1="225" x2="714" y2="225" stroke="#FBBF24" stroke-width="2" marker-end="url(#arrow-amber)" />
+  <line x1="638" y1="333" x2="714" y2="430" stroke="#FBBF24" stroke-width="2" marker-end="url(#arrow-amber)" />
+  <line x1="638" y1="225" x2="1092" y2="225" stroke="#60A5FA" stroke-width="2.2" marker-end="url(#arrow)" />
+  <line x1="638" y1="250" x2="1092" y2="430" stroke="#F472B6" stroke-width="2.2" marker-end="url(#arrow)" />
+</svg>
