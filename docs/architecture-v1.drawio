@@ -1,0 +1,83 @@
+<mxfile host="app.diagrams.net" modified="2027-01-02T12:24:00.000Z" agent="Gemini" version="24.0.0">
+  <diagram id="dailylinked-v1" name="Arquitetura v1">
+    <mxGraphModel dx="1420" dy="820" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="980" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Camada Cliente -->
+        <mxCell id="lane-client" value="Camada de Cliente (Browser)" style="swimlane;startSize=32;fillColor=#dae8fc;strokeColor=#6c8ebf;rounded=1;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="1520" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="node-ui" value="src/public (HTML / CSS / JS)&#10;Login OAuth • Agendamento • Fila (posts)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontStyle=1;" vertex="1" parent="lane-client">
+          <mxGeometry x="40" y="50" width="420" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="node-return" value="Retornos HTTPS&#10;/?token=&lt;JWT&gt;  •  /?tiktok_error=&lt;msg&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f9ff;strokeColor=#6c8ebf;" vertex="1" parent="lane-client">
+          <mxGeometry x="1040" y="50" width="440" height="65" as="geometry" />
+        </mxCell>
+
+        <!-- Camada Render Web Service -->
+        <mxCell id="lane-render" value="Render Web Service — dailyLinked (Plano Free • https://dailylinked.onrender.com • Porta 10000)" style="swimlane;startSize=32;fillColor=#d5e8d4;strokeColor=#82b366;rounded=1;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="230" width="1520" height="330" as="geometry" />
+        </mxCell>
+        <mxCell id="node-auth" value="Rotas Auth &amp; Perfil&#10;GET /auth/linkedin (+ /callback)&#10;GET /auth/tiktok (+ /callback)&#10;GET /profile (verifyToken)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" vertex="1" parent="lane-render">
+          <mxGeometry x="40" y="60" width="380" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="node-posts" value="Agendamento &amp; Upload&#10;POST /posts • GET /posts&#10;uploadMiddleware (50 MB) • postController.js" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" vertex="1" parent="lane-render">
+          <mxGeometry x="570" y="60" width="410" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="node-health" value="Observabilidade&#10;GET /health&#10;(status, uptime, timestamp)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" vertex="1" parent="lane-render">
+          <mxGeometry x="1130" y="60" width="350" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="node-core" value="authController.js &amp; services/&#10;Validação state • Troca code-&gt;token • Upsert • JWT (7d)&#10;linkedinService.js • tiktokService.js • socialAccountService.js" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5fbf4;strokeColor=#82b366;fontStyle=1;" vertex="1" parent="lane-render">
+          <mxGeometry x="40" y="210" width="940" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="node-scheduler" value="src/jobs/postScheduler.js&#10;Loop ativo: 30s" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;" vertex="1" parent="lane-render">
+          <mxGeometry x="1130" y="210" width="350" height="85" as="geometry" />
+        </mxCell>
+
+        <!-- Provedores OAuth -->
+        <mxCell id="node-linkedin" value="LinkedIn Developers&#10;OpenID + w_member_social&#10;/auth/linkedin/callback" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="660" width="340" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="node-tiktok" value="TikTok for Developers&#10;Login Kit v2&#10;/auth/tiktok/callback" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="430" y="660" width="340" height="95" as="geometry" />
+        </mxCell>
+
+        <!-- Base de Dados PostgreSQL -->
+        <mxCell id="lane-db" value="Render PostgreSQL — dailylinked_db" style="swimlane;startSize=32;fillColor=#fff2cc;strokeColor=#d6b656;rounded=1;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="860" y="620" width="700" height="300" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-users" value="users&#10;PK id • linkedin_id • email • linkedin_access_token" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;" vertex="1" parent="lane-db">
+          <mxGeometry x="40" y="55" width="620" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-social" value="social_accounts&#10;PK id • FK user_id • provider • provider_account_id • tokens&#10;UNIQUE(user_id, provider, provider_account_id)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;" vertex="1" parent="lane-db">
+          <mxGeometry x="40" y="130" width="620" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-posts" value="posts&#10;PK id • FK user_id • platform • scheduled_at • status • media_path&#10;IDX idx_posts_platform_status_schedule" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;" vertex="1" parent="lane-db">
+          <mxGeometry x="40" y="215" width="620" height="65" as="geometry" />
+        </mxCell>
+
+        <!-- Ligações -->
+        <mxCell id="edge-1" value="HTTPS" style="endArrow=classic;html=1;strokeWidth=2;" edge="1" parent="1" source="node-ui" target="node-auth">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-2" value="Redirect / JWT" style="endArrow=classic;html=1;strokeWidth=2;dashed=1;" edge="1" parent="1" source="node-core" target="node-return">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-3" value="OAuth 2.0" style="endArrow=classic;html=1;strokeWidth=2;" edge="1" parent="1" source="node-auth" target="node-linkedin">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-4" value="Login Kit v2" style="endArrow=classic;html=1;strokeWidth=2;" edge="1" parent="1" source="node-auth" target="node-tiktok">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-5" value="DATABASE_URL" style="endArrow=classic;html=1;strokeWidth=2;" edge="1" parent="1" source="node-core" target="lane-db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-6" value="30s" style="endArrow=classic;html=1;strokeWidth=2;" edge="1" parent="1" source="node-posts" target="node-scheduler">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
