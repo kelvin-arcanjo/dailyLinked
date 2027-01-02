@@ -72,7 +72,7 @@ flowchart LR
     style LI fill:transparent,stroke:#0A66C2,stroke-dasharray:5 5
 ```
 
-### 🔄 Ciclo de vida de uma publicação
+###  Ciclo de vida de uma publicação
 
 ```mermaid
 sequenceDiagram
